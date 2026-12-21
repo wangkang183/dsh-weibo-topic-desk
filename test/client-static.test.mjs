@@ -100,6 +100,18 @@ test('daily automation form resets confirmation on edits, validates a snapshot a
   assert.match(block, /automationRequest\(\{ action: 'delete'/);
   assert.match(block, /const \[notice, setNotice\] = useState\(''\);/);
   assert.match(block, /setField\('confirmed', event\.target\.checked\)/);
+  assert.match(block, /const startDate = String\(snapshot\.startDate \|\| ''\)\.trim\(\);/);
+  assert.match(block, /const endDate = String\(snapshot\.endDate \|\| ''\)\.trim\(\);/);
+  assert.match(block, /if \(!isCalendarDate\(startDate\) \|\| !isCalendarDate\(endDate\)\)/);
+  assert.match(block, /if \(startDate > endDate\)/);
+  assert.match(block, /if \(endDate < dateInTimeZone\(timeZone, 0\)\)/);
+  assert.match(block, /startDate,\n\s+endDate,/);
+  assert.match(block, /type: 'date'/);
+  assert.match(block, /auto_start_date_label/);
+  assert.match(block, /auto_period_hint/);
+  assert.match(block, /auto_badge_ended/);
+  assert.match(block, /auto_btn_ended/);
+  assert.match(block, /auto_ended_hint/);
   assert.match(block, /disabled: Boolean\(rowBusy\) \|\| unavailable/);
   assert.match(block, /auto_btn_unavailable/);
 });

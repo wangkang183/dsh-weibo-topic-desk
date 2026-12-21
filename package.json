@@ -1,9 +1,9 @@
 {
   "name": "@local/weibo-topic-desk",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "private": true,
   "type": "module",
-  "description": "微博超话工作台：浏览超话；内容穿透（评论区命中关键词或情感倾向 → 进入评论者主页 → 记录并截图主页中符合关键词或情感倾向的发言）；发微博/点赞/评论并截图留档；支持微博多账号登记/校验/自动切换与每日定时；真实页面操作交给 DSH 内置 computer use（cua_run_code）。",
+  "description": "微博超话工作台：浏览超话；内容穿透（评论区命中关键词或情感倾向 → 进入评论者主页 → 记录并截图主页中符合关键词或情感倾向的发言）；发微博/点赞/评论并截图留档；支持微博多账号登记/校验/自动切换；支持带开始/结束日期的发文、点赞、评论周期定时任务，在周期内每天自动执行；真实页面操作交给 DSH 内置 computer use（cua_run_code）。",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",

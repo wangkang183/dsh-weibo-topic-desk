@@ -34,6 +34,11 @@ function fakeSchedule(options = {}) {
       error.code = 'invalid_rule';
       throw error;
     }
+    if (timing && timing.kind === 'rrule' && !/^DTSTART;TZID=[^:]+:\d{8}T\d{6}\nRRULE:FREQ=DAILY;UNTIL=\d{8}T\d{6}Z$/.test(String(timing.rrule || ''))) {
+      const error = new Error('invalid RRULE daily period');
+      error.code = 'invalid_rule';
+      throw error;
+    }
   }
   const api = {
     tasks,
@@ -107,6 +112,8 @@ function readyAccount(store, nickname = '摄影小号', name = '摄影号') {
   const account = store.addAccount({ nickname, name, note: 'Chrome 第二个窗口' }).account;
   return store.reportAccount({ accountId: account.id, status: 'ready' }).account;
 }
+
+const TEST_PERIOD = { startDate: '2026-12-22', endDate: '2099-12-31' };
 
 test('accounts: add, duplicate guard, pending gate, verify-to-ready, rename reset and report errors', () => {
   const { store, cleanup } = tempEnv();
@@ -232,7 +239,7 @@ test('daily automation manager: create, catalog describe, update, pause/resume, 
     });
     const { automation } = await manager.create({
       type: 'publish', accountId: account.id, title: '摄影号早安分享', topicName: '摄影', content: '早安，今天也要记录生活。',
-      time: '09:30', timeZone: 'Asia/Shanghai', confirmed: true,
+      time: '09:30', timeZone: 'Asia/Shanghai', ...TEST_PERIOD, confirmed: true,
     });
     assert.match(automation.id, /^AU-[0-9A-F]{6}$/);
     assert.match(automation.scheduleId, /^SC-/);
@@ -241,8 +248,11 @@ test('daily automation manager: create, catalog describe, update, pause/resume, 
     assert.equal(automation.active, true);
     assert.equal(schedule.tasks.size, 1);
     const task = schedule.tasks.get(automation.scheduleId);
-    // DSH rc.4 requires HH:mm:ss[.SSS] even though the workbench stores HH:mm.
-    assert.deepEqual(task.timing, { kind: 'daily', daily: { time: '09:30:00', time_zone: 'Asia/Shanghai' } });
+    // The task period is encoded as a local DTSTART + inclusive UNTIL rule.
+    assert.deepEqual(task.timing, {
+      kind: 'rrule',
+      rrule: 'DTSTART;TZID=Asia/Shanghai:20261222T093000\nRRULE:FREQ=DAILY;UNTIL=20991231T155959Z',
+    });
     assert.deepEqual(task.target, { kind: 'new', create: { cwd: 'C:\\Users\\demo\\weibo-workspace' } });
     assert.match(task.prompt, new RegExp(automation.id));
     assert.match(task.prompt, /weibo_automation_run/);
@@ -265,7 +275,7 @@ test('daily automation manager: create, catalog describe, update, pause/resume, 
     assert.equal(offline.schedulerAvailable, false);
     assert.equal(offline.automations[0].runtime.status, 'unavailable');
     await assert.rejects(
-      () => offlineManager.create({ type: 'like', accountId: account.id, topicName: '摄影', targetUrl: 'https://weibo.com/123/ABC', time: '10:00', timeZone: 'Asia/Shanghai', confirmed: true }),
+      () => offlineManager.create({ type: 'like', accountId: account.id, topicName: '摄影', targetUrl: 'https://weibo.com/123/ABC', time: '10:00', timeZone: 'Asia/Shanghai', ...TEST_PERIOD, confirmed: true }),
       /定时服务当前不可用/,
     );
 
@@ -281,28 +291,37 @@ test('daily automation manager: create, catalog describe, update, pause/resume, 
 
     // Validation failures do not create schedule rows.
     await assert.rejects(
-      () => manager.create({ type: 'like', accountId: account.id, topicName: '摄影', targetUrl: 'https://weibo.com/123/ABC', time: '25:00', timeZone: 'Asia/Shanghai', confirmed: true }),
+      () => manager.create({ type: 'like', accountId: account.id, topicName: '摄影', targetUrl: 'https://weibo.com/123/ABC', time: '25:00', timeZone: 'Asia/Shanghai', ...TEST_PERIOD, confirmed: true }),
       /HH:mm/,
     );
     await assert.rejects(
-      () => manager.create({ type: 'like', accountId: account.id, topicName: '摄影', targetUrl: 'https://weibo.com/123/ABC', time: '10:00', timeZone: 'Mars/Olympus', confirmed: true }),
+      () => manager.create({ type: 'like', accountId: account.id, topicName: '摄影', targetUrl: 'https://weibo.com/123/ABC', time: '10:00', timeZone: 'Mars/Olympus', ...TEST_PERIOD, confirmed: true }),
       /IANA 时区/,
     );
     await assert.rejects(
-      () => manager.create({ type: 'like', accountId: account.id, topicName: '摄影', targetUrl: 'https://weibo.com/123/ABC', time: '10:00', timeZone: 'Asia/Shanghai' }),
+      () => manager.create({ type: 'like', accountId: account.id, topicName: '摄影', targetUrl: 'https://weibo.com/123/ABC', time: '10:00', timeZone: 'Asia/Shanghai', ...TEST_PERIOD }),
       /明确确认/,
+    );
+    await assert.rejects(
+      () => manager.create({ type: 'like', accountId: account.id, topicName: '摄影', targetUrl: 'https://weibo.com/123/ABC', time: '10:00', timeZone: 'Asia/Shanghai', startDate: '2026-12-26', endDate: '2026-12-25', confirmed: true }),
+      /结束日期不能早于开始日期/,
+    );
+    await assert.rejects(
+      () => manager.create({ type: 'like', accountId: account.id, topicName: '摄影', targetUrl: 'https://weibo.com/123/ABC', time: '10:00', timeZone: 'Asia/Shanghai', startDate: '2026-12-22', endDate: '', confirmed: true }),
+      /结束日期/,
     );
     assert.equal(schedule.tasks.size, 1);
 
     const updated = await manager.update({
       id: automation.id, type: 'comment', accountId: account.id, title: '摄影号每天评论', topicName: '摄影',
       topicUrl: 'https://weibo.com/p/100808abc/super_index', targetUrl: 'https://weibo.com/123/ABC',
-      expectedSnippet: '晨光', content: '构图真舒服！', time: '20:15', timeZone: 'Asia/Shanghai', confirmed: true,
+      expectedSnippet: '晨光', content: '构图真舒服！', time: '20:15', timeZone: 'Asia/Shanghai', ...TEST_PERIOD, confirmed: true,
     });
     assert.equal(updated.automation.type, 'comment');
     assert.equal(updated.automation.time, '20:15');
     assert.equal(updated.automation.content, '构图真舒服！');
-    assert.equal(schedule.tasks.get(automation.scheduleId).timing.daily.time, '20:15:00');
+    assert.equal(schedule.tasks.get(automation.scheduleId).timing.kind, 'rrule');
+    assert.match(schedule.tasks.get(automation.scheduleId).timing.rrule, /T201500\n/);
     assert.ok(schedule.tasks.get(automation.scheduleId).title.includes('20:15'));
     assert.ok(schedule.calls.edit >= 1);
 
@@ -323,10 +342,25 @@ test('daily automation manager: create, catalog describe, update, pause/resume, 
     assert.equal(schedule.tasks.size, 0);
     assert.equal(store.viewState().automations.length, 0);
 
+    // A finished period is reported and cannot be re-enabled without extending it.
+    const past = await manager.create({
+      type: 'like', accountId: account.id, title: '已结束周期', topicName: '摄影', targetUrl: 'https://weibo.com/123/ABC',
+      time: '10:00', timeZone: 'Asia/Shanghai', startDate: '2020-01-01', endDate: '2020-01-02', confirmed: true,
+    });
+    const pastDescribed = await manager.describe();
+    assert.equal(pastDescribed.automations[0].runtime.periodState, 'ended');
+    await manager.setActive({ id: past.automation.id, active: false });
+    await assert.rejects(
+      () => manager.setActive({ id: past.automation.id, active: true }),
+      /任务周期已于 2020-01-02 结束/,
+    );
+    await manager.remove({ id: past.automation.id });
+    assert.equal(schedule.tasks.size, 0);
+
     const failing = fakeSchedule({ failCreate: true });
     const manager2 = createAutomationManager({ store, getSchedule: () => failing, getWorkspace: () => '' });
     await assert.rejects(
-      () => manager2.create({ type: 'like', accountId: account.id, topicName: '摄影', targetUrl: 'https://weibo.com/123/ABC', time: '10:00', timeZone: 'Asia/Shanghai', confirmed: true }),
+      () => manager2.create({ type: 'like', accountId: account.id, topicName: '摄影', targetUrl: 'https://weibo.com/123/ABC', time: '10:00', timeZone: 'Asia/Shanghai', ...TEST_PERIOD, confirmed: true }),
       /创建每日定时失败/,
     );
     assert.equal(store.viewState().automations.length, 0);
@@ -343,7 +377,7 @@ test('daily run: occurrence-bound dedupe, stale occurrence rejection, ready-acco
     const manager = createAutomationManager({ store, getSchedule: () => schedule, getWorkspace: () => undefined });
     const { automation } = await manager.create({
       type: 'publish', accountId: account.id, title: '早安分享', topicName: '摄影', content: '早安。',
-      time: '09:30', timeZone: 'Asia/Shanghai', confirmed: true,
+      time: '09:30', timeZone: 'Asia/Shanghai', ...TEST_PERIOD, confirmed: true,
     });
     assert.throws(() => store.deleteAccount({ id: account.id }), /定时任务正在使用/);
     const occurrence1 = '2026-12-22T01:30:00.000Z';
@@ -378,10 +412,13 @@ test('daily run: occurrence-bound dedupe, stale occurrence rejection, ready-acco
     // Changing the timezone/time must not let the same occurrence create a second public job.
     const updated = await manager.update({
       id: automation.id, type: 'publish', accountId: account.id, title: '早安分享', topicName: '摄影',
-      content: '早安，洛杉矶。', time: '09:05', timeZone: 'America/Los_Angeles', confirmed: true,
+      content: '早安，洛杉矶。', time: '09:05', timeZone: 'America/Los_Angeles', ...TEST_PERIOD, confirmed: true,
     });
     assert.equal(updated.automation.timeZone, 'America/Los_Angeles');
-    assert.equal(schedule.tasks.get(automation.scheduleId).timing.daily.time, '09:05:00');
+    assert.deepEqual(schedule.tasks.get(automation.scheduleId).timing, {
+      kind: 'rrule',
+      rrule: 'DTSTART;TZID=America/Los_Angeles:20261222T090500\nRRULE:FREQ=DAILY;UNTIL=21000101T075959Z',
+    });
     const duplicateAfterEdit = await manager.runAutomation({ automationId: automation.id, occurrenceAt: occurrence1 });
     assert.equal(duplicateAfterEdit.outcome, 'duplicate');
     assert.equal(duplicateAfterEdit.job.id, first.job.id);
@@ -434,6 +471,17 @@ test('daily run: occurrence-bound dedupe, stale occurrence rejection, ready-acco
     assert.equal(lateDuplicate.outcome, 'duplicate');
     assert.equal(lateDuplicate.job.id, third.job.id);
 
+    // A delivery outside the task period is refused even when DSH says it was delivered.
+    await manager.setActive({ id: automation.id, active: true });
+    store.reportAccount({ accountId: account.id, status: 'ready' });
+    const outsideOccurrence = '2100-01-01T17:05:00.000Z';
+    schedule.deliver(automation.scheduleId, outsideOccurrence, '2100-01-01T17:05:04.000Z');
+    await assert.rejects(
+      () => manager.runAutomation({ automationId: automation.id, occurrenceAt: outsideOccurrence }),
+      /不在任务周期 2026-12-22 至 2099-12-31 内/,
+    );
+    assert.equal(store.listJobs({ limit: 100 }).jobs.filter((job) => job.automationId === automation.id).length, 3);
+
     // Timezone helper still behaves correctly around UTC midnight.
     const instant = new Date('2026-12-21T16:30:00.000Z');
     assert.equal(localDateInZone('Asia/Shanghai', instant), '2026-12-22');
@@ -473,7 +521,7 @@ test('new agent tools expose accounts, reports, automations and occurrence-valid
 
     const auto = await manager.create({
       type: 'like', accountId: added.id, title: '每天给晨光点赞', topicName: '摄影', targetUrl: 'https://weibo.com/123/ABC',
-      time: '08:00', timeZone: 'Asia/Shanghai', confirmed: true,
+      time: '08:00', timeZone: 'Asia/Shanghai', ...TEST_PERIOD, confirmed: true,
     });
     const listed = JSON.parse(await byName.weibo_automations.execute({}));
     assert.equal(listed.schedulerAvailable, true);

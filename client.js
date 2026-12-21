@@ -23,7 +23,7 @@ window.__ModuleLoader__.load({
     const T = {
       sidebar_label: '超话工作台',
       title: '超话工作台',
-      subtitle: '微博超话的浏览、穿透、互动留档、多账号与每日定时',
+      subtitle: '微博超话的浏览、穿透、互动留档、多账号与周期定时',
       engine: 'DSH 内置 Computer Use',
       sync_ok: '已同步',
       sync_wait: '同步中…',
@@ -81,7 +81,7 @@ window.__ModuleLoader__.load({
       kicker: '微博超话 · 证据工作台',
       hero_title_a: '从一个超话，',
       hero_title_b: '读懂一场讨论。',
-      hero_desc: '先看当前博文，再按关键词往评论区探一层。发帖、点赞和评论也留在同一份归档里——支持多账号切换与每日定时，每一步都经过真实页面，截图可回看。',
+      hero_desc: '先看当前博文，再按关键词往评论区探一层。发帖、点赞和评论也留在同一份归档里——支持多账号切换与周期定时（在任务周期内每天执行），每一步都经过真实页面，截图可回看。',
       flow_title: '执行链路',
       flow_1_title: '创建任务',
       flow_1_desc: '填超话、关键词或互动内容',
@@ -316,10 +316,10 @@ window.__ModuleLoader__.load({
       interact_account_current: '当前浏览器账号（不自动切换）',
       interact_account_hint: '选择已登记的就绪账号后，智能体会先通过微博的「切换账号」切到该账号并核对昵称；不选则沿用当前浏览器账号。',
 
-      automations_eyebrow: '每日自动',
-      automations_desc: '设置每天的时间与内容；DSH 到点会打开一个新会话，由智能体用 Computer Use 切换指定账号、完成操作并截图回写。同一自动化同一天只创建一条任务；遇到登录、验证码或风控会停下报阻塞。',
-      auto_form_new_title: '新建每日定时',
-      auto_form_edit_title: '编辑每日定时',
+      automations_eyebrow: '周期定时',
+      automations_desc: '设定任务周期、每天时间与内容；周期内 DSH 每天到点打开一个新会话，由智能体用 Computer Use 切换指定账号、完成操作并截图回写；周期结束后自动停止投递。同一自动化同一天只创建一条任务；遇到登录、验证码或风控会停下报阻塞。',
+      auto_form_new_title: '新建周期定时',
+      auto_form_edit_title: '编辑周期定时',
       auto_name_label: '任务名称',
       auto_name_ph: '例如：摄影号早安分享 / 每天给晨光博文点赞',
       auto_account_label: '执行账号',
@@ -332,25 +332,35 @@ window.__ModuleLoader__.load({
       auto_time_label: '每天时间',
       auto_timezone_label: '时区',
       auto_timezone_hint: 'IANA 时区，例如 Asia/Shanghai（默认跟随当前浏览器）',
-      auto_confirm: '我确认授权该账号按以上账号、超话、内容与目标，每天自动执行一次公开操作，直到我在工作台暂停或删除。',
-      auto_submit_create: '创建每日定时',
+      auto_start_date_label: '周期开始',
+      auto_end_date_label: '周期结束',
+      auto_period_hint: '按所选时区计算，首尾两天都包含；周期结束后 DSH 不再触发，工作台也会拒绝周期外的投递。',
+      auto_period_label: '任务周期',
+      auto_confirm: '我确认授权该账号在任务周期内按以上账号、超话、内容与目标，每天自动执行一次公开操作；周期结束、暂停或删除后停止。',
+      auto_submit_create: '创建周期定时',
       auto_submit_edit: '保存修改',
       auto_submitting: '正在保存…',
       auto_cancel_edit: '取消编辑',
       auto_err_need_account: '请选择一个已就绪的执行账号。',
       auto_err_need_time: '请填写每天的执行时间（HH:mm）。',
       auto_err_bad_timezone: '请填写有效的 IANA 时区，例如 Asia/Shanghai。',
-      auto_created_toast: '每日定时已创建，DSH 会按设定时间触发。',
-      auto_updated_toast: '每日定时已保存。',
-      auto_toggled_on_toast: '已启用每日定时。',
-      auto_toggled_off_toast: '已暂停每日定时。',
-      auto_deleted_toast: '每日定时已删除。',
+      auto_err_need_period: '请填写任务周期的开始日期和结束日期。',
+      auto_err_bad_date: '请填写有效日期（YYYY-MM-DD）。',
+      auto_err_date_order: '结束日期不能早于开始日期。',
+      auto_err_period_past: '结束日期不能早于今天（按所选时区）；请设置更晚的结束日期。',
+      auto_created_toast: '周期定时已创建，DSH 会在周期内按设定时间触发。',
+      auto_updated_toast: '周期定时已保存。',
+      auto_toggled_on_toast: '已启用定时任务。',
+      auto_toggled_off_toast: '已暂停定时任务。',
+      auto_deleted_toast: '定时任务已删除。',
       auto_edit_loaded: '已载入该定时任务，可修改后保存；保存前请重新勾选确认。',
-      auto_empty_title: '还没有每日定时',
-      auto_empty_body: '在左侧设定账号、超话、内容/目标与时间，到点由 DSH 调度并执行。',
-      auto_list_title: '已保存的定时',
+      auto_empty_title: '还没有周期定时',
+      auto_empty_body: '在左侧设定任务周期、账号、超话、内容/目标与每天时间，周期内到点由 DSH 调度并执行。',
+      auto_list_title: '已保存的定时任务',
       auto_badge_active: '运行中',
       auto_badge_paused: '已暂停',
+      auto_badge_upcoming: '待开始',
+      auto_badge_ended: '周期已结束',
       auto_badge_missing: '调度丢失',
       auto_badge_unavailable: '定时服务不可用',
       auto_next_run: '下次运行',
@@ -362,12 +372,14 @@ window.__ModuleLoader__.load({
       auto_btn_pause: '暂停',
       auto_btn_resume: '启用',
       auto_btn_unavailable: '调度不可用',
+      auto_btn_ended: '周期已结束',
       auto_btn_delete: '删除',
       auto_btn_delete_confirm: '确认删除',
       auto_btn_delete_cancel: '取消',
       auto_scheduler_missing: 'DSH 定时服务当前不可用，暂时不能创建或修改定时任务；其他功能不受影响。',
       auto_runtime_missing_hint: 'DSH 中的调度记录已不存在，请删除后重新创建。',
-      auto_form_note: '调度由 DSH 内置定时服务保存：DSH Host 需要保持运行才会到点投递；如果停机错过多次，恢复后只补最近一次。定时公开动作必须由你明确确认。',
+      auto_ended_hint: '任务周期已结束；如需继续，请编辑并延长结束日期后保存，或删除后重新创建。',
+      auto_form_note: '调度由 DSH 内置定时服务保存：只在任务周期内每天投递，周期结束自动停止；DSH Host 需要保持运行才会到点投递，如果停机错过多次，恢复后只补最近一次。定时公开动作必须由你明确确认。',
       auto_edit_not_ready_account: '原账号目前不是已就绪状态，请先到「账号」校验，或改选其他已就绪账号后再保存。',
     };
 
@@ -660,6 +672,33 @@ window.__ModuleLoader__.load({
       }
     }
 
+    function dateInTimeZone(timeZone, offsetDays = 0) {
+      try {
+        const parts = new Intl.DateTimeFormat('en-US', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+        const map = {};
+        for (const part of parts) map[part.type] = part.value;
+        const base = Date.UTC(Number(map.year), Number(map.month) - 1, Number(map.day));
+        return new Date(base + offsetDays * 86400000).toISOString().slice(0, 10);
+      } catch {
+        return new Date(Date.now() + offsetDays * 86400000).toISOString().slice(0, 10);
+      }
+    }
+
+    function addDaysToDate(dateText, days) {
+      const [year, month, day] = String(dateText || '').split('-').map(Number);
+      if (!year || !month || !day) return '';
+      return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
+    }
+
+    function isCalendarDate(value) {
+      const text = String(value || '').trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
+      const [year, month, day] = text.split('-').map(Number);
+      if (year < 2000 || year > 2999) return false;
+      const date = new Date(Date.UTC(year, month - 1, day));
+      return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+    }
+
     function isValidTimeZone(value) {
       const zone = String(value || '').trim();
       if (!zone) return false;
@@ -672,6 +711,8 @@ window.__ModuleLoader__.load({
     }
 
     function emptyAutomationForm() {
+      const timeZone = browserTimeZone();
+      const startDate = dateInTimeZone(timeZone, 0);
       return {
         title: '',
         accountId: '',
@@ -679,7 +720,9 @@ window.__ModuleLoader__.load({
         topicUrl: '',
         topicName: '',
         time: '09:00',
-        timeZone: browserTimeZone(),
+        timeZone,
+        startDate,
+        endDate: addDaysToDate(startDate, 6),
         postText: '',
         likeUrl: '',
         likeSnippet: '',
@@ -691,6 +734,8 @@ window.__ModuleLoader__.load({
     }
 
     function automationFormFrom(auto) {
+      const timeZone = auto.timeZone || browserTimeZone();
+      const startDate = auto.startDate || dateInTimeZone(timeZone, 0);
       return {
         title: auto.title || '',
         accountId: auto.accountId || '',
@@ -698,7 +743,9 @@ window.__ModuleLoader__.load({
         topicUrl: auto.topicUrl || '',
         topicName: auto.topicName || '',
         time: auto.time || '09:00',
-        timeZone: auto.timeZone || browserTimeZone(),
+        timeZone,
+        startDate,
+        endDate: auto.endDate || addDaysToDate(startDate, 6),
         postText: auto.type === 'publish' ? (auto.content || '') : '',
         likeUrl: auto.type === 'like' ? (auto.targetUrl || '') : '',
         likeSnippet: auto.type === 'like' ? (auto.expectedSnippet || '') : '',
@@ -1753,6 +1800,12 @@ window.__ModuleLoader__.load({
         if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) { setError(t('auto_err_need_time')); return; }
         const timeZone = String(snapshot.timeZone || '').trim();
         if (!isValidTimeZone(timeZone)) { setError(t('auto_err_bad_timezone')); return; }
+        const startDate = String(snapshot.startDate || '').trim();
+        const endDate = String(snapshot.endDate || '').trim();
+        if (!startDate || !endDate) { setError(t('auto_err_need_period')); return; }
+        if (!isCalendarDate(startDate) || !isCalendarDate(endDate)) { setError(t('auto_err_bad_date')); return; }
+        if (startDate > endDate) { setError(t('auto_err_date_order')); return; }
+        if (endDate < dateInTimeZone(timeZone, 0)) { setError(t('auto_err_period_past')); return; }
         const payload = {
           action: editingId ? 'update' : 'create',
           ...(editingId ? { id: editingId } : {}),
@@ -1763,6 +1816,8 @@ window.__ModuleLoader__.load({
           topicName: topic.topicName,
           time,
           timeZone,
+          startDate,
+          endDate,
           confirmed: true,
         };
         if (snapshot.mode === 'publish') {
@@ -1836,10 +1891,16 @@ window.__ModuleLoader__.load({
 
       const runtimeMeta = (automation) => {
         const status = automation.runtime ? automation.runtime.status : (automation.active ? 'active' : 'paused');
+        const phase = automation.runtime ? automation.runtime.periodState : '';
+        if (status === 'unavailable') return { labelKey: 'auto_badge_unavailable', data: 'unavailable' };
+        if (status === 'missing') return { labelKey: 'auto_badge_missing', data: 'missing' };
+        if (status === 'ended' || phase === 'ended') return { labelKey: 'auto_badge_ended', data: 'ended' };
+        if (status === 'paused') return { labelKey: 'auto_badge_paused', data: 'paused' };
+        if (phase === 'upcoming') return { labelKey: 'auto_badge_upcoming', data: 'upcoming' };
+        if (status === 'active') return { labelKey: 'auto_badge_active', data: 'active' };
         const map = {
           active: { labelKey: 'auto_badge_active', data: 'active' },
           paused: { labelKey: 'auto_badge_paused', data: 'paused' },
-          ended: { labelKey: 'auto_badge_paused', data: 'paused' },
           missing: { labelKey: 'auto_badge_missing', data: 'missing' },
           unavailable: { labelKey: 'auto_badge_unavailable', data: 'unavailable' },
         };
@@ -1857,6 +1918,7 @@ window.__ModuleLoader__.load({
         const busyRow = rowBusy === automation.id;
         const activeNow = automation.runtime && automation.runtime.status === 'active';
         const unavailable = runtime.data === 'missing' || runtime.data === 'unavailable';
+        const ended = runtime.data === 'ended';
         const preview = automation.type === 'publish'
           ? automation.content
           : automation.type === 'comment'
@@ -1871,23 +1933,25 @@ window.__ModuleLoader__.load({
           h('div', { className: 'wbd-auto-meta' },
             h('span', null, h(Icon, { name: 'user', size: 12 }), automation.accountNickname),
             h('span', null, h(Icon, { name: 'clock', size: 12 }), `${t('auto_daily_at')} ${automation.time} · ${automation.timeZone}`),
+            h('span', null, h(Icon, { name: 'calendar', size: 12 }), `${t('auto_period_label')}：${automation.startDate || '—'} 至 ${automation.endDate || '—'}`),
           ),
           h('div', { className: 'wbd-auto-topic' }, h(Icon, { name: 'hash', size: 12 }), h('span', null, automation.topicName || automation.topicUrl)),
           h('p', { className: 'wbd-auto-preview' }, preview),
           h('div', { className: 'wbd-auto-runtime' },
-            h('span', null, `${t('auto_next_run')}：${runtime.data === 'active' && automation.runtime && automation.runtime.scheduledAt ? fmtTime(automation.runtime.scheduledAt) : t('auto_no_next')}`),
+            h('span', null, `${t('auto_next_run')}：${(runtime.data === 'active' || runtime.data === 'upcoming') && automation.runtime && automation.runtime.scheduledAt ? fmtTime(automation.runtime.scheduledAt) : t('auto_no_next')}`),
             h('span', null, `${t('auto_last_delivery')}：${automation.runtime && automation.runtime.lastDeliveryAt ? fmtTime(automation.runtime.lastDeliveryAt) : t('auto_never_delivered')}`),
           ),
           runtime.data === 'missing' ? h('div', { className: 'wbd-job-hint' }, h(Icon, { name: 'alert', size: 13 }), h('span', null, t('auto_runtime_missing_hint'))) : null,
+          ended ? h('div', { className: 'wbd-job-hint' }, h(Icon, { name: 'alert', size: 13 }), h('span', null, t('auto_ended_hint'))) : null,
           rowError.id === automation.id ? h('div', { className: 'wbd-form-error', role: 'alert' }, h(Icon, { name: 'alert', size: 13 }), h('span', null, rowError.message)) : null,
           h('div', { className: 'wbd-auto-actions' },
             h('button', {
-              type: 'button', className: `wbd-btn is-sm ${activeNow || unavailable ? 'is-quiet' : 'is-primary'}`,
-              disabled: Boolean(rowBusy) || unavailable, title: unavailable ? t('auto_runtime_missing_hint') : undefined,
+              type: 'button', className: `wbd-btn is-sm ${activeNow || unavailable || ended ? 'is-quiet' : 'is-primary'}`,
+              disabled: Boolean(rowBusy) || unavailable || ended, title: unavailable ? t('auto_runtime_missing_hint') : ended ? t('auto_ended_hint') : undefined,
               onClick: () => toggleAutomation(automation),
             },
-              h(Icon, { name: unavailable ? 'alert' : activeNow ? 'clock' : 'check', size: 13 }),
-              unavailable ? t('auto_btn_unavailable') : activeNow ? t('auto_btn_pause') : t('auto_btn_resume')),
+              h(Icon, { name: unavailable || ended ? 'alert' : activeNow ? 'clock' : 'check', size: 13 }),
+              unavailable ? t('auto_btn_unavailable') : ended ? t('auto_btn_ended') : activeNow ? t('auto_btn_pause') : t('auto_btn_resume')),
             h('button', { type: 'button', className: 'wbd-btn is-sm is-quiet', disabled: Boolean(rowBusy) || busy, onClick: () => startEdit(automation) }, t('auto_btn_edit')),
             deleteId === automation.id
               ? h(React.Fragment, null,
@@ -1949,6 +2013,14 @@ window.__ModuleLoader__.load({
             ),
             h(Field, { label: t('topic_name_label'), optional: t('field_one_of'), hint: t('topic_hint') },
               h('input', { className: 'wbd-input', type: 'text', autoComplete: 'off', value: form.topicName, onChange: fieldHandler('topicName'), placeholder: t('topic_name_ph') }),
+            ),
+            h('div', { className: 'wbd-form-grid' },
+              h(Field, { label: t('auto_start_date_label') },
+                h('input', { className: 'wbd-input', type: 'date', value: form.startDate, disabled: busy, onChange: fieldHandler('startDate') }),
+              ),
+              h(Field, { label: t('auto_end_date_label'), hint: t('auto_period_hint') },
+                h('input', { className: 'wbd-input', type: 'date', value: form.endDate, min: form.startDate || undefined, disabled: busy, onChange: fieldHandler('endDate') }),
+              ),
             ),
             h('div', { className: 'wbd-form-grid' },
               h(Field, { label: t('auto_time_label') },

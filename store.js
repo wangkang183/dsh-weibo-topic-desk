@@ -433,6 +433,30 @@ export function localDateInZone(timeZone, date = new Date()) {
   return `${map.year}-${map.month}-${map.day}`;
 }
 
+export function isCalendarDate(value) {
+  const text = clean(value);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
+  const [year, month, day] = text.split('-').map(Number);
+  if (year < 2000 || year > 2999) return false;
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}
+
+function normalizeCalendarDate(value, label) {
+  const text = clean(value);
+  if (!text) throw new Error(`${label}不能为空（YYYY-MM-DD）`);
+  if (!isCalendarDate(text)) throw new Error(`${label}必须是有效日期（YYYY-MM-DD）`);
+  return text;
+}
+
+export function automationPeriodState(automation, now = new Date()) {
+  if (!automation || !automation.startDate || !automation.endDate) return 'active';
+  const today = localDateInZone(automation.timeZone || 'Asia/Shanghai', now);
+  if (today > automation.endDate) return 'ended';
+  if (today < automation.startDate) return 'upcoming';
+  return 'active';
+}
+
 export function normalizeOccurrenceAt(value) {
   const text = clean(value);
   if (!text) {
@@ -454,13 +478,14 @@ export function buildAutomationSchedulePrompt(automation) {
     `自动化任务 ID：${automation.id}`,
     `名称：${automation.title}`,
     `预定时间：每天 ${automation.time}（${automation.timeZone}）`,
+    `任务周期：${automation.startDate} 至 ${automation.endDate}（含首尾两天，${automation.timeZone}）；只在这个周期内执行`,
     `任务类型：${JOB_TYPE_LABEL[automation.type] || automation.type}`,
     '',
     '消息开头的 [SCHEDULE REMINDER] 中带有本次投递的 occurrence_at（固定 UTC 时间）。',
     `请只调用一次 weibo_automation_run({ automationId: "${automation.id}", occurrenceAt: "<原样复制 occurrence_at 的值>" })，按它返回的结果处理：`,
     '- outcome="created" 且带 prompt：立即按该 prompt 完整执行这一次任务（先加载 computer-use 技能，只使用 cua_run_code 操作可见页面，并按要求用 weibo_* 工具回写）。完成后向用户简要汇报实际结果、截图归档或阻塞原因。',
     '- outcome="duplicate"：说明这次调度已经为该自动化创建过任务，不要再操作页面或重复互动，只简短汇报已有任务的状态，然后结束。',
-    '- 如果工具报错（例如账号未就绪、自动化已暂停）：简短说明原因，不要修改自动化配置，也不要绕过 weibo_automation_run 直接发帖、点赞或评论。',
+    '- 如果工具报错（例如账号未就绪、自动化已暂停、这次投递不在任务周期内）：简短说明原因，不要修改自动化配置，也不要绕过 weibo_automation_run 直接发帖、点赞或评论。',
     '不要遗漏或改写 occurrenceAt，不要创建额外自动化，不要改写已保存的正文/评论内容，不要用其他账号执行。',
   ].join('\n');
 }
@@ -1240,6 +1265,9 @@ export function createWeiboStore(options = {}) {
     const titleInput = textField(input.title, '自动化名称', { max: 80 });
     const time = normalizeTimeOfDay(input.time);
     const timeZone = normalizeTimeZone(input.timeZone);
+    const startDate = normalizeCalendarDate(input.startDate !== undefined ? input.startDate : (existing && existing.startDate), '开始日期');
+    const endDate = normalizeCalendarDate(input.endDate !== undefined ? input.endDate : (existing && existing.endDate), '结束日期');
+    if (startDate > endDate) throw new Error('结束日期不能早于开始日期');
     const at = nowIso();
     const record = {
       type,
@@ -1250,6 +1278,8 @@ export function createWeiboStore(options = {}) {
       topicUrl,
       time,
       timeZone,
+      startDate,
+      endDate,
       active: existing ? existing.active !== false : true,
       confirmed: true,
       content: '',
@@ -1289,7 +1319,7 @@ export function createWeiboStore(options = {}) {
     const id = newId(state, 'AU');
     const automation = { id, ...normalized, scheduleId: '' };
     state.automations.unshift(automation);
-    pushActivity(state, { kind: 'automation', text: `新建定时任务：${automation.title}（每天 ${automation.time}，${automation.accountNickname}）` });
+    pushActivity(state, { kind: 'automation', text: `新建定时任务：${automation.title}（${automation.startDate} 至 ${automation.endDate} 每天 ${automation.time}，${automation.accountNickname}）` });
     saveState(state);
     return { automation: clone(automation) };
   }
@@ -1308,7 +1338,7 @@ export function createWeiboStore(options = {}) {
     if (!existing) throw new Error(`找不到定时任务：${clean(input.id)}`);
     const normalized = normalizeAutomation(state, input, existing);
     Object.assign(existing, normalized);
-    pushActivity(state, { kind: 'automation', text: `更新定时任务：${existing.title}（每天 ${existing.time}，${existing.accountNickname}）` });
+    pushActivity(state, { kind: 'automation', text: `更新定时任务：${existing.title}（${existing.startDate} 至 ${existing.endDate} 每天 ${existing.time}，${existing.accountNickname}）` });
     saveState(state);
     return { automation: clone(existing) };
   }
@@ -1376,6 +1406,13 @@ export function createWeiboStore(options = {}) {
       };
     }
     if (!automation.active) throw new Error(`定时任务「${automation.title}」已暂停，不能运行`);
+    if (!automation.startDate || !automation.endDate) {
+      throw new Error('该定时任务还没有设置任务周期，请到「定时」编辑并保存后再执行');
+    }
+    const occurrenceDay = localDateInZone(automation.timeZone, new Date(occurrenceAt));
+    if (occurrenceDay < automation.startDate || occurrenceDay > automation.endDate) {
+      throw new Error(`这次调度（${occurrenceDay}，${automation.timeZone}）不在任务周期 ${automation.startDate} 至 ${automation.endDate} 内，不创建任务`);
+    }
     const account = requireAccount(state, automation.accountId);
     if (account.status !== 'ready') {
       throw new Error(`定时任务绑定的账号「${account.nickname}」当前为${ACCOUNT_STATUS_LABEL[account.status] || account.status}，请先在浏览器重新登录并在「账号」里校验就绪`);

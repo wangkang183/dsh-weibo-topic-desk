@@ -148,7 +148,7 @@ export function createTools(store, manager) {
     },
     {
       name: 'weibo_automations',
-      description: '只读查看超话工作台保存的每日定时任务（自动化 ID、类型、账号、超话、内容/目标、每天时间与时区、启停状态、DSH 调度下次运行时间与上次投递时间）。用户询问有哪些每日自动任务或某任务下次何时运行时调用；创建/修改/暂停/删除由用户在页面「定时」完成，不要自行更改。',
+      description: '只读查看超话工作台保存的周期定时任务（自动化 ID、类型、账号、超话、内容/目标、每天时间与时区、任务周期开始/结束日期、启停状态、DSH 调度下次运行时间与上次投递时间）。用户询问有哪些定时任务、任务周期或某任务下次何时运行时调用；创建/修改/暂停/删除由用户在页面「定时」完成，不要自行更改。',
       parameters: parameters({}),
       output: jsonOutput(),
       execute: async () => {
@@ -161,7 +161,7 @@ export function createTools(store, manager) {
     },
     {
       name: 'weibo_automation_run',
-      description: '按已保存的每日定时配置，为 DSH 本次调度创建一条待执行任务并返回 jobId 与完整 prompt。必须传入调度消息开头 [SCHEDULE REMINDER] 中的 occurrence_at 原样值作为 occurrenceAt；同一个自动化 + 同一个 occurrence 只创建一次，重复调用（即使之后暂停或账号失效）返回 outcome="duplicate" 且 prompt 为空，此时绝不要再操作页面或重复互动。只在收到【超话工作台 · 每日自动化】提示时调用；不要用调用时日期/时区伪造 occurrenceAt，不要用它改写配置。',
+      description: '按已保存的周期定时配置，为 DSH 本次调度创建一条待执行任务并返回 jobId 与完整 prompt。必须传入调度消息开头 [SCHEDULE REMINDER] 中的 occurrence_at 原样值作为 occurrenceAt；同一个自动化 + 同一个 occurrence 只创建一次，重复调用（即使之后暂停或账号失效、或已不在周期内）返回 outcome="duplicate" 且 prompt 为空，此时绝不要再操作页面或重复互动。只在收到【超话工作台 · 每日自动化】提示时调用；occurrence 按自动化时区落在任务周期（含首尾日期）内才会创建任务，周期外会报错且不创建。不要用调用时日期/时区伪造 occurrenceAt，不要用它改写配置。',
       parameters: parameters({
         automationId: { type: 'string', description: '自动化 ID，例如 AU-1A2B3C；来自定时提示或 weibo_automations。' },
         occurrenceAt: { type: 'string', description: '本次调度的固定 occurrence_at（ISO UTC 时间），从 [SCHEDULE REMINDER] 消息中原样复制；不能省略或用当前日期替代。' },

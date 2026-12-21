@@ -4,6 +4,7 @@
  * edits, pauses, removes and safely executes the matching schedule.
  */
 import {
+  automationPeriodState,
   buildAutomationSchedulePrompt,
   buildAutomationScheduleTitle,
   normalizeOccurrenceAt,
@@ -17,6 +18,57 @@ function errText(error) {
   return String((error && error.message) || error);
 }
 
+function localDateTimeToUtcMs(dateText, timeText, timeZone) {
+  const [year, month, day] = dateText.split('-').map(Number);
+  const [hour, minute, second = 0] = timeText.split(':').map(Number);
+  const formatter = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+  });
+  const target = Date.UTC(year, month - 1, day, hour, minute, second);
+  let guess = target;
+  for (let attempt = 0; attempt < 6; attempt += 1) {
+    const parts = formatter.formatToParts(new Date(guess));
+    const map = {};
+    for (const part of parts) map[part.type] = part.value;
+    const represented = Date.UTC(
+      Number(map.year), Number(map.month) - 1, Number(map.day),
+      Number(map.hour), Number(map.minute), Number(map.second),
+    );
+    const difference = target - represented;
+    if (difference === 0) break;
+    guess += difference;
+  }
+  return guess;
+}
+
+function compactUtcStamp(milliseconds) {
+  return new Date(milliseconds).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+}
+
+export function buildAutomationRecurrence(automation) {
+  const startDate = String(automation.startDate || '');
+  const endDate = String(automation.endDate || '');
+  const time = String(automation.time || '');
+  const timeZone = String(automation.timeZone || '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate) || !/^\d{4}-\d{2}-\d{2}$/.test(endDate)) {
+    throw new Error('定时任务缺少任务周期日期（YYYY-MM-DD），无法生成调度');
+  }
+  if (!/^\d{2}:\d{2}$/.test(time)) throw new Error('定时任务时间格式无效，无法生成调度');
+  if (!timeZone) throw new Error('定时任务缺少时区，无法生成调度');
+  const startLocal = `${startDate.replace(/-/g, '')}T${time.replace(':', '')}00`;
+  // UNTIL is inclusive; using 23:59:59 of the end date in the automation's
+  // timezone keeps the whole last local day, and converts to UTC for iCalendar.
+  const endOfLastDay = localDateTimeToUtcMs(endDate, '23:59:59', timeZone);
+  return `DTSTART;TZID=${timeZone}:${startLocal}\nRRULE:FREQ=DAILY;UNTIL=${compactUtcStamp(endOfLastDay)}`;
+}
+
 export function createAutomationManager({ store, getSchedule, getWorkspace }) {
   function requireSchedule() {
     const schedule = typeof getSchedule === 'function' ? getSchedule() : null;
@@ -27,9 +79,9 @@ export function createAutomationManager({ store, getSchedule, getWorkspace }) {
   }
 
   function timingFor(automation) {
-    // DSH Schedule rc.4 requires HH:mm:ss[.SSS] in timing.daily.time; the UI
-    // and stored automation keep minute precision as HH:mm.
-    return { kind: 'daily', daily: { time: `${automation.time}:00`, time_zone: automation.timeZone } };
+    // The task period is encoded in the recurrence itself (local DTSTART +
+    // inclusive UNTIL), so DSH ends the schedule after the final day.
+    return { kind: 'rrule', rrule: buildAutomationRecurrence(automation) };
   }
 
   function targetFor() {
@@ -121,6 +173,9 @@ export function createAutomationManager({ store, getSchedule, getWorkspace }) {
     const existing = store.getAutomation(input.id || input.automationId).automation;
     if (!existing.scheduleId) throw new Error('该定时任务还没有 DSH 调度记录，请删除后重新创建');
     const active = typeof input.active === 'boolean' ? input.active : !existing.active;
+    if (active && automationPeriodState(existing) === 'ended') {
+      throw new Error(`任务周期已于 ${existing.endDate} 结束，不能直接启用；请编辑结束日期延长周期后保存`);
+    }
     const result = await schedule.edit({
       id: existing.scheduleId,
       action: 'update',
@@ -223,15 +278,17 @@ export function createAutomationManager({ store, getSchedule, getWorkspace }) {
     const byId = new Map(items.map((entry) => [entry.id, entry]));
     const automations = (state.automations || []).map((automation) => {
       const entry = automation.scheduleId ? byId.get(automation.scheduleId) : null;
+      const periodState = automationPeriodState(automation);
       let runtime;
-      if (!available || schedulerError) runtime = { status: 'unavailable', scheduledAt: '', lastDeliveryAt: '' };
-      else if (!entry) runtime = { status: 'missing', scheduledAt: '', lastDeliveryAt: '' };
+      if (!available || schedulerError) runtime = { status: 'unavailable', scheduledAt: '', lastDeliveryAt: '', periodState };
+      else if (!entry) runtime = { status: 'missing', scheduledAt: '', lastDeliveryAt: '', periodState };
       else {
         runtime = {
           status: entry.status || 'active',
           scheduledAt: entry.scheduledAt || '',
           lastDeliveryAt: (entry.lastDelivery && entry.lastDelivery.deliveredAt) || '',
           lastDeliveryScheduledAt: (entry.lastDelivery && entry.lastDelivery.scheduledAt) || '',
+          periodState,
         };
       }
       return { ...automation, runtime };
