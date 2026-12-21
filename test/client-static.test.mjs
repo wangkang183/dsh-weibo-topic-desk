@@ -1,0 +1,186 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const root = join(fileURLToPath(new URL('.', import.meta.url)), '..');
+const source = readFileSync(join(root, 'client.js'), 'utf8');
+
+test('client copy dictionary covers every t() key and carries both baseline locales', () => {
+  const block = source.match(/const T = \{([\s\S]*?)\n    \};/);
+  assert.ok(block, 'T dictionary found');
+  const keys = new Set([...block[1].matchAll(/^\s{6}([a-zA-Z0-9_]+):/gm)].map((match) => match[1]));
+  const used = new Set([...source.matchAll(/\bt\('([^']+)'\)/g)].map((match) => match[1]));
+  // Keys projected through metadata objects (tabs, type/status labels, runtime badges).
+  const afterDictionary = source.slice(block.index + block[0].length);
+  for (const match of afterDictionary.matchAll(/'([a-z][a-z0-9_]+)'/g)) {
+    if (keys.has(match[1])) used.add(match[1]);
+  }
+  for (const match of source.matchAll(/purpose_\$\{[^}]+\}/g)) {
+    for (const purpose of ['context', 'hit', 'result', 'blocked']) if (keys.has(`purpose_${purpose}`)) used.add(`purpose_${purpose}`);
+  }
+  for (const match of source.matchAll(/account_status_\$\{[^}]+\}/g)) {
+    for (const status of ['pending', 'ready', 'expired']) if (keys.has(`account_status_${status}`)) used.add(`account_status_${status}`);
+  }
+  const missing = [...used].filter((key) => !keys.has(key));
+  const unused = [...keys].filter((key) => !used.has(key));
+  assert.deepEqual(missing, []);
+  assert.deepEqual(unused, []);
+});
+
+test('client icon names are all defined', () => {
+  const iconsBlock = source.match(/const ICONS = \{([\s\S]*?)\n    \};/);
+  assert.ok(iconsBlock, 'ICONS dictionary found');
+  const icons = new Set([...iconsBlock[1].matchAll(/^\s{6}([a-zA-Z0-9_]+):/gm)].map((match) => match[1]));
+  const names = new Set();
+  for (const match of source.matchAll(/icon:\s*'([a-z]+)'/g)) names.add(match[1]);
+  for (const match of source.matchAll(/h\(Icon,\s*\{[^}]*?name:\s*'([a-z]+)'/g)) names.add(match[1]);
+  for (const match of source.matchAll(/h\(Icon,\s*\{[^}]*?name:\s*[^,}]*\?\s*'([a-z]+)'\s*:\s*'([a-z]+)'/g)) {
+    names.add(match[1]);
+    names.add(match[2]);
+  }
+  for (const match of source.matchAll(/h\(Icon,\s*\{[^}]*?name:\s*props\.[a-z]+\s*\|\|\s*'([a-z]+)'/g)) names.add(match[1]);
+  const missing = [...names].filter((name) => !icons.has(name));
+  assert.deepEqual(missing, []);
+});
+
+test('client CSS uses only theme tokens for colors', () => {
+  const css = source.match(/const CSS = `([\s\S]*?)`;/);
+  assert.ok(css, 'CSS block found');
+  assert.doesNotMatch(css[1], /#[0-9a-fA-F]{3,8}\b/);
+  assert.doesNotMatch(css[1], /\brgba?\s*\(/);
+  assert.doesNotMatch(css[1], /\bhsla?\s*\(/);
+  assert.match(css[1], /var\(--dsw-alias-bg-base\)/);
+  assert.match(css[1], /\.wbd-tabpanel\[hidden\]\s*\{\s*display:\s*none\s*!important/);
+});
+
+test('interactive confirmation resets on edits and submit validates a snapshot', () => {
+  const start = source.indexOf('function InteractTab(props)');
+  const end = source.indexOf('/* ---------------------------------------------------------- archive tab */');
+  assert.ok(start > 0 && end > start);
+  const block = source.slice(start, end);
+  assert.match(block, /const editField = \(setter\) => \(event\) => \{[\s\S]*?setter\(event\.target\.value\);[\s\S]*?resetConfirm\(\);[\s\S]*?setError\(''\);/);
+  assert.match(block, /const snapshot = \{[\s\S]*?postConfirm,[\s\S]*?likeConfirm,[\s\S]*?commentConfirm,/);
+  assert.match(block, /const topic = validateTopic\(snapshot\.topicUrl, snapshot\.topicName, t\);/);
+  assert.match(block, /if \(!snapshot\.postConfirm\)/);
+  assert.match(block, /if \(!snapshot\.likeConfirm\)/);
+  assert.match(block, /if \(!snapshot\.commentConfirm\)/);
+  assert.doesNotMatch(block, /onChange: \(event\) => set(?:TopicUrl|TopicName|PostText|LikeUrl|LikeSnippet|CommentUrl|CommentSnippet|CommentText)/);
+  assert.ok([...block.matchAll(/onChange: editField\(/g)].length >= 8);
+  assert.equal([...source.matchAll(/field_one_of/g)].length - 1, 8); // declaration + eight topic fields across four forms
+  assert.doesNotMatch(block, /topic_(?:url|name)_label'\), optional: t\('field_optional'\)/);
+});
+
+test('archive preview includes keyboard focus management and purpose display', () => {
+  const start = source.indexOf('function ArchiveTab(props)');
+  const end = source.indexOf('function metaKeyFor(type)');
+  const block = source.slice(start, end);
+  assert.match(block, /if \(closeBtnRef\.current && typeof closeBtnRef\.current\.focus === 'function'\) closeBtnRef\.current\.focus\(\)/);
+  assert.match(block, /if \(event\.key === 'Escape'\)/);
+  assert.match(block, /event\.key !== 'Tab'/);
+  assert.match(block, /previous[\s\S]*?previous\.focus\(\)/);
+  assert.match(block, /data-purpose/);
+  assert.match(block, /purpose_\$\{/);
+});
+
+test('daily automation form resets confirmation on edits, validates a snapshot and requires a ready account', () => {
+  const start = source.indexOf('function AutomationsTab(props)');
+  const end = source.indexOf('/* ---------------------------------------------------------- archive tab */');
+  assert.ok(start > 0 && end > start);
+  const block = source.slice(start, end);
+  assert.match(block, /confirmed: key === 'confirmed' \? Boolean\(value\) : false/);
+  assert.match(block, /const snapshot = \{ \.\.\.form \};/);
+  assert.match(block, /if \(!account\) \{ setError\(t\('auto_err_need_account'\)\); return; \}/);
+  assert.match(block, /if \(account\.status !== 'ready'\) \{ setError\(t\('auto_account_not_ready'\)\); return; \}/);
+  assert.match(block, /if \(!snapshot\.confirmed\) \{ setError\(t\('err_need_confirm'\)\); return; \}/);
+  assert.match(block, /action: editingId \? 'update' : 'create'/);
+  assert.match(block, /confirmed: true,/);
+  assert.match(block, /automationRequest\(\{ action: 'toggle'/);
+  assert.match(block, /automationRequest\(\{ action: 'delete'/);
+  assert.match(block, /const \[notice, setNotice\] = useState\(''\);/);
+  assert.match(block, /setField\('confirmed', event\.target\.checked\)/);
+  assert.match(block, /disabled: Boolean\(rowBusy\) \|\| unavailable/);
+  assert.match(block, /auto_btn_unavailable/);
+});
+
+test('penetration form accepts keywords or sentiments, profile caps, and archive renders profile posts', () => {
+  const start = source.indexOf('function PenetrateTab(props)');
+  const end = source.indexOf('/* --------------------------------------------------------- interact tab */');
+  assert.ok(start > 0 && end > start);
+  const block = source.slice(start, end);
+  assert.match(block, /SENTIMENT_SUGGESTIONS\.map/);
+  assert.match(block, /parseKeywordInput\(sentiments\)/);
+  assert.match(block, /if \(!parsedKeywords\.length && !parsedSentiments\.length\)/);
+  assert.match(block, /sentiments: parsedSentiments/);
+  assert.match(block, /maxProfiles: Number\(maxProfiles\)/);
+  assert.match(block, /maxProfilePosts: Number\(maxProfilePosts\)/);
+  assert.doesNotMatch(block, /scope/);
+  assert.match(block, /wbd-suggest-chip/);
+  const archive = source.slice(source.indexOf('function ContentCard(props)'), source.indexOf('function MetaRow(props)'));
+  assert.match(archive, /kind === 'profile_post'/);
+  assert.match(archive, /item\.matchedSentiments/);
+  assert.match(archive, /item\.matchReason/);
+  assert.match(archive, /item\.authorProfileUrl/);
+  assert.match(archive, /item\.sourceCommentId/);
+  assert.match(source, /kind: item\.kind \|\| 'post'/);
+});
+
+test('factory registers main page, sidebar entry and locale; module mounts cleanly', async () => {
+  let loaded = null;
+  const previousWindow = globalThis.window;
+  globalThis.window = { __ModuleLoader__: { load(definition) { loaded = definition; } } };
+  try {
+    const url = `${pathToFileURL(join(root, 'client.js')).href}?t=${Date.now()}`;
+    await import(url);
+  } finally {
+    globalThis.window = previousWindow;
+  }
+  assert.ok(loaded);
+  assert.equal(loaded.id, '@local/weibo-topic-desk');
+  const ReactStub = {
+    createElement() { return null; },
+    useState() { return [null, () => {}]; },
+    useEffect() {},
+    useRef() { return { current: null }; },
+    useCallback(fn) { return fn; },
+  };
+  const plugin = loaded.factory((name) => {
+    assert.equal(name, 'react');
+    return ReactStub;
+  });
+  assert.deepEqual(plugin.inject, ['slots']);
+  assert.equal(typeof plugin.apply, 'function');
+
+  const slots = [];
+  const injections = [];
+  const localeCalls = [];
+  let boundKey = '';
+  const ctx = {
+    get(name) {
+      if (name !== 'locale') return undefined;
+      return {
+        register(ns, dicts) { localeCalls.push({ ns, dicts }); return () => {}; },
+        bind(ns) { boundKey = ns; return (key) => localeCalls[0].dicts.zh[key] || key; },
+      };
+    },
+    effect(fn) { return fn(); },
+    slots: {
+      inject(key, callback) { injections.push(key); return callback(); },
+      register(meta, component) { slots.push({ meta, component }); return () => {}; },
+    },
+  };
+  plugin.apply(ctx);
+  assert.deepEqual(injections, ['main', 'sidebar.panellist']);
+  const main = slots.find((slot) => slot.meta.name === 'main');
+  const side = slots.find((slot) => slot.meta.name === 'sidebar.panellist');
+  assert.equal(main.meta.key, 'weibo-topic-desk');
+  assert.equal(side.meta.id, 'weibo-topic-desk');
+  assert.equal(side.meta.label(), '超话工作台');
+  assert.equal(side.meta.order, 7);
+  assert.equal(typeof side.component, 'function');
+  assert.equal(localeCalls.length, 1);
+  assert.equal(localeCalls[0].ns, boundKey);
+  assert.ok(localeCalls[0].dicts.zh && localeCalls[0].dicts.en);
+  assert.deepEqual(Object.keys(localeCalls[0].dicts.zh).sort(), Object.keys(localeCalls[0].dicts.en).sort());
+});

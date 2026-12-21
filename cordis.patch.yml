@@ -1,0 +1,5 @@
+# 微博超话工作台。真实浏览与互动通过 DSH 内置 computer use（cua_run_code）完成。
+# 本插件不覆写 ui-cua 配置，沿用用户在 DSH 里对 Computer Use 的授权与开关。
+- insert:
+    - id: weibo-topic-desk
+      name: '@local/weibo-topic-desk'
