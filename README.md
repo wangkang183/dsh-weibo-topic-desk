@@ -142,7 +142,7 @@ DSH 的微博超话工作台（v1.5）：在合规边界内帮助用户**为喜�
 
 本插件同时带 **DSH Web 半侧**和 **DSH Go 原生半侧**，安装同一包即可两边使用；DSH Go 的 `dshGo` 声明在普通 DSH Web 上不生效、互不影响。适配对象是社区项目 [ccch1mneyyy/dsh-Go](https://github.com/ccch1mneyyy/dsh-Go)（Flutter 原生 App + DSH 引擎）。
 
-> **执行方式（1.7.0 起）**：桌面流程使用 DSH 内置 **computer use（`cua_run_code`）+ 桌面 Chrome/Edge**；DSH Go 手机本机引擎则使用 **手机操控工具**（`mcp__phone__screen / tap / type / scroll / open / apps / key / collect / run / handoff` 等，名称以当前工具列表为准）直接操作手机上的微博 App 或手机浏览器。任务指令会自动判断当前可用工具：有 `cua_run_code` 走桌面，有手机操控工具走手机流程，二者都没有才按阻塞规则停下，不假装执行。手机操控仅 DSH Go 本机引擎可用，需要用户先在 DSH Go 开启手机操控并完成授权（Android 无障碍/Shizuku/ADB 或 iOS CoreDevice，以 DSH Go 实际提示为准）；原生敏感动作确认和用户接管不得绕过，密码、验证码、支付始终交还用户。
+> **执行方式（1.7.0 起）**：DSH Go 手机本机引擎优先使用 **手机操控工具**（`mcp__phone__screen / tap / type / scroll / open / apps / key / collect / run / handoff` 等，名称以当前工具列表为准）直接操作手机上的微博 App 或手机浏览器；没有手机操控工具、但有桌面 **computer use（`cua_run_code`）+ 桌面 Chrome/Edge** 时走桌面流程。任务指令会自动判断当前可用工具：有手机操控工具优先走手机流程，否则有 `cua_run_code` 走桌面，二者都没有才按阻塞规则停下，不假装执行。手机操控仅 DSH Go 本机引擎可用，需要用户先在 DSH Go 开启手机操控并完成授权（Android 无障碍/Shizuku/ADB 或 iOS CoreDevice，以 DSH Go 实际提示为准）；原生敏感动作确认和用户接管不得绕过，密码、验证码、支付始终交还用户。
 >
 > 手机流程的屏幕截图会作为工具结果出现在 DSH Go 对话中；插件工具读不到 DSH Go 内部截图文件，因此 `weibo_evidence_archive` 支持 `phoneScreen`（屏幕摘要/观察号）保存为**手机取证记录**，完成门禁仍按 hit/result/contentId/verified 校验；截图原图保留在对话里，本地只保存摘要，不伪造图片文件路径。若能拿到 DSH 可读的本地图片文件，仍可用 `filePath` 复制归档。
 
@@ -185,12 +185,29 @@ DSH Go 会按 `package.json` 的 `dshGo` 清单显示三个入口，实际由 `m
 
 **1.7.0 手机操控执行链：**
 
-- **任务指令双流程**：每个单次任务/定时任务的执行指令都会先让智能体查看当前可用工具——桌面有 `cua_run_code` 走桌面流程；DSH Go 本机有手机操控工具（`mcp__phone__*`，实际名称以当前工具列表为准）走手机流程。末尾附手机流程，替代桌面专用的窗口、`cua_run_code`、`shot.path` 等步骤。
+- **任务指令双流程**：每个单次任务/定时任务的执行指令都会先让智能体查看当前可用工具——当前有 DSH Go 手机操控工具（`mcp__phone__*`，实际名称以当前工具列表为准）优先走手机流程；没有手机操控工具但有 `cua_run_code` 时走桌面流程。末尾附手机流程，替代桌面专用的窗口、`cua_run_code`、`shot.path` 等步骤。
 - **手机流程覆盖所有任务类型**：浏览超话、内容穿透（评论区→命中评论者主页）、发微博、点赞、评论、账号校验。手机流程直接操作微博 App 或手机浏览器可见界面，按 screen 读屏 → tap/type/scroll/key 操作 → 再次读屏核实；每次关键动作通过 DSH Go 原生确认/接管，不绕过敏感按钮确认。
 - **手机内容记录**：`weibo_content_record` 新增 `phone: true`；手机页面看不到 URL 时 `url` / `parentPostUrl` / `authorProfileUrl` 可以留空，但作者、正文、命中关键词/情感与 `matchReason` 必须来自屏幕真实可见内容；`profile_post` 仍必须传 `sourceCommentId`。
 - **手机取证**：`weibo_evidence_archive` 的 `filePath` 改为可选，新增 `phoneScreen`（屏幕摘要/观察号）。手机屏幕工具请求 `image:true` 后，调用手机取证记录把摘要存入工作台（`kind: "phone-screen"`）；截图原图留在 DSH Go 对话的工具结果中，不伪称本地文件。若有 DSH 可读的本地图片文件仍可用 `filePath` 复制归档。
 - **完成门禁保留**：发微博/评论仍要求 `verified:true` + 记录 + `result` 且 `contentId` 指向记录；点赞要求 `result`；穿透每条命中要求 `hit` + `contentId`，0 命中要求 `context`；`filePath` 或 `phoneScreen` 均可作为证据来源。
 - **界面展示**：证据库、案件卡片和 Markdown 证据包对手机取证显示文字摘要，并明确标注“截图本体保留在 DSH Go 对话中，本地未保存原图”；不会伪造缩略图或路径。
+
+**1.7.1 本机优先与去桌面化文案：**
+
+- 当前会话同时出现手机操控工具和 `cua_run_code` 时，任务指令现在**优先走手机流程**；只有没有手机操控工具时才走桌面流程，避免手机本机误选桌面工具。
+- 工作台的账号/造势/互动文案改为设备中立（“浏览器或 DSH Go 手机上的微博 App”），不再假设必须在桌面 Chrome/Edge 登录或操作。
+- 任务详情里的穿透字段提示也兼容手机流程（`phone:true` 时 URL 可空、`sourceCommentId` 仍必填）。
+
+### 完全本机试用清单（Android 最顺；不连接 PC）
+
+1. **安装 1.7.1**：在手机浏览器下载 [weibo-topic-desk-1.7.1.tgz](https://github.com/wangkang183/dsh-weibo-topic-desk/releases/download/v1.7.1/weibo-topic-desk-1.7.1.tgz)，打开 DSH Go → 设置 → 插件 → 已安装 → 从本地导入，核对 `@local/weibo-topic-desk` / `1.7.1` 后安装；提示重启引擎就重启。
+2. **开启手机操控并授权**：DSH Go → 设置 → 手机操控 → 按当前设备完成授权（Android 无障碍；需要更强能力时按 App 提示用 Shizuku/root/自连 ADB；iOS 需 CoreDevice 开发者连接——按 DSH Go 文档首次配对可能要在电脑生成 Remote Pairing 文件，这一点无法由插件绕过）。同时保持手机解锁、DSH Go 允许后台运行。
+3. **配置模型服务并联网**：DSH Go 本机引擎需要可用的模型服务和网络；手机操控不需要 PC 参与执行，但不是离线模型。
+4. **在手机上发起任务**（两种本地入口）：
+   - 直接在 DSH Go 对话里说需求，例如“帮我浏览摄影超话的 5 条博文并记录”，智能体会调用 `weibo_job_create` 并按手机流程执行；也可以让它创建反黑案件/查看工作台工具。
+   - 或者打开本地网页工作台（全部功能 › 插件）在今日行动台发起；也可使用原生面板快速查看/启停/结案。
+5. **先只读试用**：建议先做「浏览超话」或 `account_check`/只读查看，确认手机操控授权、微博 App 登录、任务执行与 `phoneScreen` 取证都正常，再做需要公开互动的任务；公开互动必须由你确认，DSH Go 的敏感按钮/首次 App 授权确认也要你本人操作。
+6. **已知本机限制**：手机截图本体在 DSH Go 对话中，证据库只保存文字摘要（不是本地原图）；造势计划依赖手机本机引擎与系统后台存活，锁屏/杀进程可能错过投递；所有执行仍需要模型服务和微博 App 登录。**尚未在真机 DSH Go 上完成点击验收**，第一次试用请逐条核对屏幕结果再标记完成。
 
 网页岛仍受 DSH Go 的结构限制：首次打开约需 200 MB 额外内存、1–3 秒冷启动（DSH Go 文档的模拟器估测，真机未验证）。如果只想快速查看状态，优先用上面的原生面板；需要完整编辑时再打开网页岛。
 

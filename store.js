@@ -350,7 +350,7 @@ function scopeTaskText(job) {
   if (job.type === 'browse') {
     lines.push(`- 打开该超话主页，等待博文列表加载。按页面顺序查看并记录最多 ${maxPosts} 条当前可见的博文，不要为凑数翻很远或进入无关话题。`);
     lines.push('- 每条用 weibo_content_record({ kind: "post", ... }) 记录：作者、正文原文（长文可截取，但保留实质内容）、页面可见的发布时间/互动数字、能从页面取得的博文链接。');
-    lines.push('- 至少把超话主页及当前博文列表截图并归档一张（purpose 可留空或传 "context"）；只浏览，不要点赞、评论、转发或发帖。');
+    lines.push('- 至少把超话主页及当前博文列表归档一条证据（兼容桌面截图 filePath 或手机取证 phoneScreen；purpose 可留空或传 "context"）；只浏览，不要点赞、评论、转发或发帖。');
     lines.push('- 若页面只允许未登录查看少量内容，就记录实际可见部分并在 summary 写明限制；完全不可见或要求登录时按阻塞处理。');
   } else if (job.type === 'penetrate') {
     const keywordText = keywords.length ? keywords.map((word) => `「${word}」`).join('、') : '未设置';
@@ -358,11 +358,11 @@ function scopeTaskText(job) {
     lines.push(`- 筛选条件（满足任一即算命中）：关键词 ${keywordText}（正文包含即命中，英文不区分大小写）；情感倾向 ${sentimentText}（根据评论/博文自身文字明确表达的倾向判断）。`);
     lines.push('- 本任务的内容穿透路径是：超话博文下的评论 → 命中评论的作者主页 → 该作者主页里的进一步发言。不要停留在原超话博文上，也不要把原博文当成最终结果。');
     lines.push(`- 第一步：在超话内逐篇打开最多 ${maxPosts} 条博文，每篇查看最多 ${maxComments} 条当前可见评论（需要时展开评论区/加载更多）。只把评论正文本身符合任一条件（关键词或情感倾向）的评论算作命中；不要用昵称、头像、话题标签或主观猜测判定情感。`);
-    lines.push('- 命中评论用 weibo_content_record({ kind: "comment", parentPostUrl: "所属博文链接", authorProfileUrl: "评论者主页链接", ... }) 记录；如果评论命中情感倾向，还需传 matchedSentiments: ["命中的情感倾向"] 与 matchReason: "引用或概括原文中体现该倾向的句子"；只被关键词命中时 matchedSentiments 可留空。记下返回的 record.id，再单独归档能看到评论正文、作者和命中依据的截图：weibo_evidence_archive 传 purpose: "hit"、contentId: record.id。');
+    lines.push('- 命中评论用 weibo_content_record({ kind: "comment", parentPostUrl: "所属博文链接", authorProfileUrl: "评论者主页链接", ... }) 记录（手机流程传 phone:true 时三个 URL 看不到可留空；仍须保留真实作者、正文与命中依据）；如果评论命中情感倾向，还需传 matchedSentiments: ["命中的情感倾向"] 与 matchReason: "引用或概括原文中体现该倾向的句子"；只被关键词命中时 matchedSentiments 可留空。记下返回的 record.id，再单独归档能看到评论正文、作者和命中依据的证据（桌面 filePath 或手机 phoneScreen）：weibo_evidence_archive 传 purpose: "hit"、contentId: record.id。');
     lines.push(`- 第二步：只对命中评论的作者进入其主页（点击评论者昵称/头像，或从页面可见入口进入；取不到真实主页链接或主页不可访问时在 summary 说明并跳过该评论者，不要编造链接或卡在同一人）。同一作者只进一次，最多进入 ${maxProfiles} 个主页；命中评论者超过上限时按评论区出现顺序取前 ${maxProfiles} 个，并在 summary 说明其余已跳过。`);
-    lines.push(`- 第三步：在每个命中作者的主页按页面顺序查看最多 ${maxProfilePosts} 条近期发言/博文。只有当该主页发言本身符合任一筛选条件（关键词或情感倾向）时，才用 weibo_content_record({ kind: "profile_post", author: 评论者昵称, authorProfileUrl: 作者主页链接, url: "该发言链接（页面可见时填写）", sourceCommentId: "触发进入的命中评论 record.id", ... }) 记录；命中情感时同样传 matchedSentiments 与 matchReason。记下返回的 record.id，并单独截图归档该发言：weibo_evidence_archive 传 purpose: "hit"、contentId: 该 profile_post 的 record.id；画面要能看到作者主页/昵称和命中关键词或情感表达。不符合条件的发言不要记录。`);
+    lines.push(`- 第三步：在每个命中作者的主页按页面顺序查看最多 ${maxProfilePosts} 条近期发言/博文。只有当该主页发言本身符合任一筛选条件（关键词或情感倾向）时，才用 weibo_content_record({ kind: "profile_post", author: 评论者昵称, authorProfileUrl: 作者主页链接, url: "该发言链接（页面可见时填写）", sourceCommentId: "触发进入的命中评论 record.id", ... }) 记录（手机流程传 phone:true，看不到的 URL 可留空；sourceCommentId 仍必填）；命中情感时同样传 matchedSentiments 与 matchReason。记下返回的 record.id，并单独归档该发言的证据（桌面 filePath 或手机 phoneScreen）：weibo_evidence_archive 传 purpose: "hit"、contentId: 该 profile_post 的 record.id；画面要能看到作者主页/昵称和命中关键词或情感表达。不符合条件的发言不要记录。`);
     lines.push('- 情感倾向命中时必须传 matchedSentiments（只能从任务配置的倾向里选）和 matchReason；仅关键词命中时 matchedSentiments 可留空。工作台会核对关键词；情感判断由你根据页面文字作出，必须保守、有原文依据，不要为了凑命中而牵强归类。');
-    lines.push('- 命中评论最多记录 60 条、主页命中发言最多记录 30 条；达到上限就停止继续扩大范围，并在 summary 说明已截断。没有命中评论时 summary 如实写 0 条命中评论、0 条主页命中，并说明查看了多少条博文/评论；仍需至少归档一张已查看页面截图（purpose: "context"）。');
+    lines.push('- 命中评论最多记录 60 条、主页命中发言最多记录 30 条；达到上限就停止继续扩大范围，并在 summary 说明已截断。没有命中评论时 summary 如实写 0 条命中评论、0 条主页命中，并说明查看了多少条博文/评论；仍需至少归档一条已查看页面证据（桌面截图或手机取证，purpose: "context"）。');
     lines.push('- 只读取内容，不要点赞、评论、转发、关注或发帖。若页面内搜索会跳到全站搜索，确认结果仍限定在目标超话；无法限定就逐条查看或报阻塞。进入作者主页时如遇登录/验证码/风控按阻塞规则停下；个别主页被删除/设为私密则在 summary 说明跳过。');
   } else if (job.type === 'publish') {
     lines.push('- 在本任务指定的超话内发布一条新博文。正文必须逐字使用下面给出的内容，不改写、不增删：');
@@ -404,7 +404,7 @@ export function buildPrompt(job) {
     lines.push('');
     lines.push('【开始前】');
     lines.push(`1. 先确认当前可用的操作工具（见第 2 步）；调用 weibo_jobs({ jobId: "${job.id}" }) 读取任务。只有任务为 queued 时，才调用 weibo_job_update({ jobId: "${job.id}", status: "running", stage: "已接单，准备切换账号" }) 开始执行。若任务已经是 running（且不是你在本轮刚启动的）或处于任何终态，说明这是重复投递的旧指令：不要再次操作，简短说明当前状态后结束。`);
-    lines.push('2. 先看当前可用工具：① 有 DSH 内置 computer use（cua_run_code）→ 走【桌面流程】：加载 computer-use 技能，只用 cua_run_code 操作桌面 Chrome/Edge 的可见页面，用自己新开的窗口/标签页，不操作用户原有窗口，需要授权时按技能规则等待用户处理；② 没有 cua_run_code、但有 DSH Go 手机操控工具（通常是 mcp__phone__apps / open / screen / tap / type / scroll / key / collect / handoff，名称以当前工具列表为准）→ 走【手机流程】：按本文末尾【手机操控流程】只用手机操控工具操作手机上可见的微博 App 或手机浏览器；③ 两者都不可用 → 直接按阻塞规则停下并说明。无论哪种方式，都不要直接访问微博 API、用 HTTP 抓取、执行页面脚本或绕过界面。');
+    lines.push('2. 先看当前可用工具：① 当前有 DSH Go 手机操控工具（通常是 mcp__phone__apps / open / screen / tap / type / scroll / key / collect / handoff，名称以当前工具列表为准）→ 走【手机流程】：按本文末尾【手机操控流程】只用手机操控工具操作手机上可见的微博 App 或手机浏览器；② 没有手机操控工具、但有 DSH 内置 computer use（cua_run_code）→ 走【桌面流程】：加载 computer-use 技能，只用 cua_run_code 操作桌面 Chrome/Edge 的可见页面，用自己新开的窗口/标签页，不操作用户原有窗口，需要授权时按技能规则等待用户处理；③ 两者都不可用 → 直接按阻塞规则停下并说明。无论哪种方式，都不要直接访问微博 API、用 HTTP 抓取、执行页面脚本或绕过界面。');
     lines.push('3. 这是账号校验任务：只切换/核对账号，不发文、不点赞、不评论、不关注。桌面流程打开微博首页（weibo.com）；手机流程打开微博 App 或手机浏览器并进入当前账号/「我」页面。如果登录失效、出现扫码/验证码或要求验证，立即调用 weibo_account_report({ accountId: "' + accountId + '", status: "expired", error: "需要重新登录微博" })，按第 5 步归档一张可安全截取的整体页面取证（不要截取密码、验证码输入框），然后按阻塞规则把任务置为 blocked。');
     lines.push(`4. 在当前账号头像/账号菜单中寻找「切换账号」入口（手机流程使用微博 App 的账号切换/设置入口或浏览器的账号选择入口，以页面实际可见入口为准）；点开后查看已登录账号列表，找到昵称与「${nickname}」完全一致的账号并点击切换，等待切换完成，再通过当前账号菜单或个人主页核实昵称完全一致。若当前已经是该账号也要核实昵称。若列表里没有这个昵称（或找不到切换入口）：调用 weibo_account_report({ accountId: "${accountId}", status: "pending", error: "微博切换账号列表中未找到昵称「${nickname}」，请先在浏览器或微博 App 中自行登录并添加该账号" })，按第 5 步归档当前账号菜单/页面的安全取证，然后标记任务 blocked。不要替用户登录、添加账号、输入密码或验证码，也不要切换到其他昵称。`);
     lines.push(`5. 确认目标账号就绪后，调用 weibo_account_report({ accountId: "${accountId}", status: "ready" })。桌面流程用 cua_run_code 截取当前账号已切换成功的安全画面（账号菜单/个人主页昵称区域），以 filePath: shot.path 调用 weibo_evidence_archive；手机流程先调用手机屏幕工具（请求 image:true 截图），再调用 weibo_evidence_archive({ jobId: "${job.id}", phoneScreen: "当前屏幕摘要/观察号", title: "账号校验：${nickname}", purpose: "context", excerpt: "当前账号：${nickname}", note: "DSH Go 手机屏幕截图保留在本次对话工具结果中，未复制到本地归档" })。不要截取手机号、密码等敏感信息。`);
@@ -426,7 +426,7 @@ export function buildPrompt(job) {
   lines.push('');
   lines.push('【开始前】');
   lines.push(`1. 先确认当前可用的操作工具（见第 2 步）；调用 weibo_jobs({ jobId: "${job.id}" }) 读取任务。只有任务为 queued 时，才调用 weibo_job_update({ jobId: "${job.id}", status: "running", stage: "已接单，准备执行" }) 开始执行。若任务已经是 running（且不是你在本轮刚启动的）或处于任何终态，说明这是重复投递的旧指令：不要再次操作页面或重复互动，简短说明当前状态后结束。执行中可用 stage 更新当前阶段。`);
-  lines.push('2. 先看当前可用工具：① 有 DSH 内置 computer use（cua_run_code）→ 走【桌面流程】：加载 computer-use 技能，只用 cua_run_code 操作桌面 Chrome/Edge 的可见页面，用自己新开的窗口/标签页，不操作用户原有窗口，需要授权时按技能规则等待用户处理；② 没有 cua_run_code、但有 DSH Go 手机操控工具（通常是 mcp__phone__apps / open / screen / tap / type / scroll / key / collect / handoff，名称以当前工具列表为准）→ 走【手机流程】：按本文末尾【手机操控流程】只用手机操控工具操作手机上可见的微博 App 或手机浏览器；③ 两者都不可用 → 直接按阻塞规则停下并说明。无论哪种方式，都不要直接访问微博 API、用 HTTP 抓取或提交、执行页面脚本或绕过界面。后文出现的 cua_run_code、computer-use 技能、桌面窗口/标签页、shot.path 只属于桌面流程；若走手机流程，全部按末尾手机流程执行。');
+  lines.push('2. 先看当前可用工具：① 当前有 DSH Go 手机操控工具（通常是 mcp__phone__apps / open / screen / tap / type / scroll / key / collect / handoff，名称以当前工具列表为准）→ 走【手机流程】：按本文末尾【手机操控流程】只用手机操控工具操作手机上可见的微博 App 或手机浏览器；② 没有手机操控工具、但有 DSH 内置 computer use（cua_run_code）→ 走【桌面流程】：加载 computer-use 技能，只用 cua_run_code 操作桌面 Chrome/Edge 的可见页面，用自己新开的窗口/标签页，不操作用户原有窗口，需要授权时按技能规则等待用户处理；③ 两者都不可用 → 直接按阻塞规则停下并说明。无论哪种方式，都不要直接访问微博 API、用 HTTP 抓取或提交、执行页面脚本或绕过界面。后文出现的 cua_run_code、computer-use 技能、桌面窗口/标签页、shot.path 只属于桌面流程；若走手机流程，全部按末尾手机流程执行。');
   if (job.accountId) {
     lines.push(`3. 执行账号：先处理账号切换。在微博页面通过当前账号头像/账号菜单里的「切换账号」入口，选择昵称与「${job.accountNickname}」完全一致的账号（accountId=${job.accountId}），等待切换后核对当前账号昵称确实一致；若当前已经是该账号也要核实。切换成功后调用 weibo_account_report({ accountId: "${job.accountId}", status: "ready" })。如果切换列表里没有该昵称、当前跳到登录页或出现验证/风控，调用 weibo_account_report({ accountId: "${job.accountId}", status: "pending" 或 "expired", error: "具体原因" }) 并按下方阻塞规则停下；不得输入或询问密码、验证码，不得改用其他账号。不要操作用户原有窗口。`);
   } else {
@@ -557,7 +557,7 @@ export function buildAutomationSchedulePrompt(automation) {
     '',
     '消息开头的 [SCHEDULE REMINDER] 中带有本次投递的 occurrence_at（固定 UTC 时间）。',
     `请只调用一次 weibo_automation_run({ automationId: "${automation.id}", occurrenceAt: "<原样复制 occurrence_at 的值>" })，按它返回的结果处理：`,
-    '- outcome="created" 且带 prompt：立即按该 prompt 完整执行这一次任务（先看当前可用工具：桌面有 cua_run_code 时按桌面流程；DSH Go 手机有手机操控工具时按手机流程；按提示用 weibo_* 工具回写）。完成后向用户简要汇报实际结果、截图/手机取证归档或阻塞原因。',
+    '- outcome="created" 且带 prompt：立即按该 prompt 完整执行这一次任务（先看当前可用工具：当前有手机操控工具时优先按手机流程；否则有 cua_run_code 时按桌面流程；按提示用 weibo_* 工具回写）。完成后向用户简要汇报实际结果、截图/手机取证归档或阻塞原因。',
     '- outcome="duplicate"：说明这次调度已经为该自动化创建过任务，不要再操作页面或重复互动，只简短汇报已有任务的状态，然后结束。',
     '- 如果工具报错（例如账号未就绪、自动化已暂停、这次投递不在任务周期内）：简短说明原因，不要修改自动化配置，也不要绕过 weibo_automation_run 直接发帖、点赞或评论。',
     '不要遗漏或改写 occurrenceAt，不要创建额外自动化，不要改写已保存的正文/评论内容，不要用其他账号执行。',
@@ -1544,7 +1544,7 @@ export function createWeiboStore(options = {}) {
     }
     const account = requireAccount(state, automation.accountId);
     if (account.status !== 'ready') {
-      throw new Error(`定时任务绑定的账号「${account.nickname}」当前为${ACCOUNT_STATUS_LABEL[account.status] || account.status}，请先在浏览器重新登录并在「账号」里校验就绪`);
+      throw new Error(`定时任务绑定的账号「${account.nickname}」当前为${ACCOUNT_STATUS_LABEL[account.status] || account.status}，请先在浏览器或手机微博 App 重新登录，并在「账号与设置」里校验就绪`);
     }
     const payload = {
       type: automation.type,

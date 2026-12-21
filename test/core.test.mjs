@@ -637,6 +637,8 @@ test('DSH Go phone flow: job prompts allow phone tools, records work without URL
     assert.match(penetrate.prompt, /phoneScreen/);
     assert.match(penetrate.prompt, /phone: true/);
     assert.match(penetrate.prompt, /cua_run_code/);
+    assert.ok(penetrate.prompt.indexOf('当前有 DSH Go 手机操控工具') >= 0);
+    assert.ok(penetrate.prompt.indexOf('当前有 DSH Go 手机操控工具') < penetrate.prompt.indexOf('没有手机操控工具、但有 DSH 内置 computer use'));
     store.updateJob({ jobId: penetrate.id, status: 'running', stage: '手机读屏' });
 
     assert.throws(

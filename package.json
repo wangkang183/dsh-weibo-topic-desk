@@ -1,9 +1,9 @@
 {
   "name": "@local/weibo-topic-desk",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "private": true,
   "type": "module",
-  "description": "微博超话工作台 1.7.0（合规边界内的造势与反黑，桌面 + DSH Go 手机双端执行）：今日行动台 / 造势计划 / 反黑工作台 / 证据库 / 账号与设置。DSH Go 原生手机面板与状态条；网页工作台手机适配与 WebView 回退；任务执行同时支持桌面 computer use（cua_run_code + Chrome/Edge）与 DSH Go 手机操控（mcp__phone__* 操作微博 App/手机浏览器），手机取证用 phoneScreen 保存屏幕摘要（截图本体保留在对话工具结果中，不伪造本地图片）。兼容 DSH 0.3.0-rc.2 起。",
+  "description": "微博超话工作台 1.7.1（合规边界内的造势与反黑，DSH Go 手机本机优先）：今日行动台 / 造势计划 / 反黑工作台 / 证据库 / 账号与设置。DSH Go 原生手机面板与状态条；网页工作台手机适配与 WebView 回退；任务执行优先走 DSH Go 手机操控（mcp__phone__* 操作微博 App/手机浏览器），没有手机操控工具时才走桌面 computer use；手机取证用 phoneScreen 保存屏幕摘要（截图本体保留在对话工具结果中，不伪造本地图片）。兼容 DSH 0.3.0-rc.2 起。",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",

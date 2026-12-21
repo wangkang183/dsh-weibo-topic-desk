@@ -40,7 +40,7 @@ export function createTools(store, manager) {
   return [
     {
       name: 'weibo_job_create',
-      description: '在超话工作台创建一条微博超话任务，返回 jobId 和完整执行指令（此时只是入队，尚未操作页面）。用户明确要求浏览某个超话、按关键词在超话内找博文/评论、在指定超话发微博/给指定博文点赞/评论，或切换校验已登记账号时使用；创建后立即按返回的 job.prompt 执行（除非用户说只要先排期、稍后再做）。执行前先看 job.prompt 里的工具选择：桌面主机有 cua_run_code 时用 computer-use 技能 + cua_run_code 操作桌面 Chrome/Edge；DSH Go 手机本机引擎用手机操控工具（mcp__phone__apps/open/screen/tap/type/scroll/key/collect/handoff）操作手机上的微博 App 或手机浏览器。发微博、点赞、评论属于公开互动：只有用户已明确说出内容和目标并同意执行时才能传 confirmed=true，否则不要创建，先向用户确认。普通浏览请求可直接创建 browse 或 penetrate 任务；account_check 只切换核实账号，不互动。',
+      description: '在超话工作台创建一条微博超话任务，返回 jobId 和完整执行指令（此时只是入队，尚未操作页面）。用户明确要求浏览某个超话、按关键词在超话内找博文/评论、在指定超话发微博/给指定博文点赞/评论，或切换校验已登记账号时使用；创建后立即按返回的 job.prompt 执行（除非用户说只要先排期、稍后再做）。执行前先看 job.prompt 里的工具选择：当前有 DSH Go 手机操控工具（mcp__phone__apps/open/screen/tap/type/scroll/key/collect/handoff）时优先用手机流程操作手机上的微博 App 或手机浏览器；没有手机操控工具但有 cua_run_code 时用 computer-use 技能 + cua_run_code 操作桌面 Chrome/Edge。发微博、点赞、评论属于公开互动：只有用户已明确说出内容和目标并同意执行时才能传 confirmed=true，否则不要创建，先向用户确认。普通浏览请求可直接创建 browse 或 penetrate 任务；account_check 只切换核实账号，不互动。',
       parameters: parameters({
         type: { type: 'string', enum: JOB_TYPES, description: 'browse=浏览超话；penetrate=内容穿透（超话博文评论命中关键词或情感倾向 → 进入评论者主页 → 记录并截图主页里符合条件的关键词/情感发言）；publish=在超话发一条微博；like=给指定博文点赞；comment=给指定博文评论；account_check=只切换并校验已登记账号（需 accountId，不需要超话）。' },
         accountId: { type: 'string', description: '可选。指定执行账号的台账 id（先用 weibo_accounts 查看）；智能体会先切到该账号并核实昵称。account_check 时必填。' },
@@ -101,7 +101,7 @@ export function createTools(store, manager) {
         author: { type: 'string', description: '作者昵称，最多 100 字；看不到可留空。' },
         url: { type: 'string', description: '可从页面获得的博文/评论链接（微博域名，可选）。' },
         parentPostUrl: { type: 'string', description: 'kind=comment 时：该评论所属博文的链接（微博域名，可选但建议填写）。' },
-        authorProfileUrl: { type: 'string', description: '作者主页链接（微博域名）。penetrate 的 kind=comment / kind=profile_post 时必填，用于进入评论者主页；其他任务可选。' },
+        authorProfileUrl: { type: 'string', description: '作者主页链接（微博域名）。桌面流程中 penetrate 的 kind=comment / kind=profile_post 时必填；手机流程传 phone:true 时可留空（手机页面看不到 URL 时直接点作者头像进入主页）；其他任务可选。' },
         phone: { type: 'boolean', description: '仅 DSH Go 手机流程传 true：表示用手机操控工具在微博 App/手机浏览器采集，页面看不到 URL 时 url、parentPostUrl、authorProfileUrl 可留空；仍须传真实作者/正文/命中依据，profile_post 仍须 sourceCommentId。桌面流程不要传。' },
         sourceCommentId: { type: 'string', description: '仅 penetrate 的 kind=profile_post 时必填：触发进入该主页的命中评论 record.id。' },
         publishedAt: { type: 'string', description: '页面显示的发布时间原文，例如“12-21”“今天 09:30”；看不到就留空。' },
