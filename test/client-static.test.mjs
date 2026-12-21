@@ -55,6 +55,18 @@ test('client CSS uses only theme tokens for colors', () => {
   assert.match(css[1], /\.wbd-tabpanel\[hidden\]\s*\{\s*display:\s*none\s*!important/);
 });
 
+test('visual identity layer uses an editorial campaign ledger, not more identical cards', () => {
+  const css = source.match(/const CSS = `([\s\S]*?)`;/)[1];
+  assert.match(css, /visual identity: campaign field journal/);
+  assert.match(css, /--wbd-serif:\s*Georgia, "Noto Serif SC"/);
+  assert.match(css, /\.wbd-feature-grid \{[^}]*grid-template-columns: 1\.14fr 0\.98fr 0\.88fr/s);
+  assert.match(css, /\.wbd-feature \+ \.wbd-feature \{ border-left: 1px solid var\(--wbd-rule\); \}/);
+  assert.match(css, /\.wbd-hero::after \{\s*content: "声"/);
+  assert.match(css, /\.wbd-tabs \{\s*position: sticky; top: 0;/);
+  assert.match(css, /\.wbd-tabpanel:not\(\[hidden\]\) \{ animation: wbd-panel-in \.28s ease-out; \}/);
+  assert.doesNotMatch(css, /wbd-panel-in \.28s ease-out both/);
+});
+
 test('interactive confirmation resets on edits and submit validates a snapshot', () => {
   const start = source.indexOf('function InteractTab(props)');
   const end = source.indexOf('/* ---------------------------------------------------------- archive tab */');

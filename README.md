@@ -2,6 +2,8 @@
 
 DSH 的微博超话工作台（v1.5）：在合规边界内帮助用户**为喜欢的明星造势、对具体不实内容做反黑取证与回应准备**。通过 **DSH 内置 computer use（`cua_run_code`）** 操作桌面 Chrome/Edge 的可见页面，把公开截图与结果回写到本地归档；不做批量水军、人肉、围攻、伪造证据或自动批量举报。
 
+界面采用「**应援手账 × 取证简报**」的编辑式视觉：衬线大标题、票据式工作流卡、三段连体台账、细分隔线与经纬网格底纹；所有颜色继续取自 DSH 主题 token，因此浅色/深色主题自动适配，并保留 390px 移动端布局与减少动画偏好。
+
 ## 能做什么
 
 界面按目标驱动组织：**今日行动台 → 造势计划 / 反黑工作台 → 证据库**，账号与调度配置集中在**账号与设置**。
@@ -153,7 +155,7 @@ DSH 的微博超话工作台（v1.5）：在合规边界内帮助用户**为喜�
 .\scripts\dsh-node.ps1 --test test/core.test.mjs test/client-static.test.mjs test/host-static.test.mjs test/accounts-automations.test.mjs test/dsh-schedule-compat.test.mjs
 ```
 
-`test/core.test.mjs` 覆盖任务校验、关键词穿透、公开互动确认、运行态门禁、截图复制归档、完成条件、工具调用和反黑案件生命周期/关联校验/持久化；`test/accounts-automations.test.mjs` 用假的 DSH 定时服务覆盖账号登记/校验/改名重置、造势计划 create/update/pause/remove、任务周期校验、文案按日期轮换、回滚、`occurrence_at` 绑定去重、跨时区/改时区不可绕过、周期外 occurrence 拒绝、旧 occurrence 拒绝、登录失效门禁和新增工具；`test/dsh-schedule-compat.test.mjs` 直接调用本机安装的 DSH Schedule 校验器验证 `HH:mm:ss` 格式以及新生成的每日 RRULE 周期、中段起跑和跨夏令时触发时间；`test/client-static.test.mjs` 覆盖文案/图标键、主题 token 约束、目标驱动信息架构（今日行动台/造势计划/反黑工作台/证据库/账号与设置）、反黑案件与导出 UI、文案轮换、证据按案件筛选、周期表单字段与校验、模块工厂加载与槽位/语言注册；`test/host-static.test.mjs` 覆盖 7 条 Host 路由、工具、提示段注册与基础方法校验。
+`test/core.test.mjs` 覆盖任务校验、关键词穿透、公开互动确认、运行态门禁、截图复制归档、完成条件、工具调用和反黑案件生命周期/关联校验/持久化；`test/accounts-automations.test.mjs` 用假的 DSH 定时服务覆盖账号登记/校验/改名重置、造势计划 create/update/pause/remove、任务周期校验、文案按日期轮换、回滚、`occurrence_at` 绑定去重、跨时区/改时区不可绕过、周期外 occurrence 拒绝、旧 occurrence 拒绝、登录失效门禁和新增工具；`test/dsh-schedule-compat.test.mjs` 直接调用本机安装的 DSH Schedule 校验器验证 `HH:mm:ss` 格式以及新生成的每日 RRULE 周期、中段起跑和跨夏令时触发时间；`test/client-static.test.mjs` 覆盖文案/图标键、主题 token 约束、编辑式视觉识别层（衬线字体、连体台账、票据流程卡、非阻塞入场动画）、目标驱动信息架构、反黑案件与导出 UI、文案轮换、证据按案件筛选、周期表单字段与校验、模块工厂加载与槽位/语言注册；`test/host-static.test.mjs` 覆盖 7 条 Host 路由、工具、提示段注册与基础方法校验。
 
 ## 安装（本地目录）
 
