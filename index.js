@@ -21,7 +21,7 @@ const FILE_PATH = `${ROUTE}/file`;
 const BODY_LIMIT = 128 * 1024;
 
 const PROMPT = [
-  '左侧导航「超话工作台」是一整页微博超话工作台（总览 / 浏览超话 / 内容穿透 / 发帖互动 / 账号 / 定时 / 归档）。页面创建的任务会把带 jobId 的执行指令发到当前对话；用户要浏览某个超话、做内容穿透（超话博文下的评论命中关键词或情感倾向 → 进入评论者主页 → 看其进一步发言并截图其中符合关键词或情感倾向的博文）、或在超话发微博/给指定博文点赞/评论并截图时，优先在超话工作台创建任务，或调用 weibo_job_create 创建任务。',
+  '左侧导航「超话工作台」是一整页微博超话工作台（总览 / 发起任务 / 周期计划 / 证据库 / 账号与设置）。主线是：在「发起任务」里选浏览超话 / 内容穿透 / 发帖互动并提交单次任务，或在「周期计划」里创建带任务周期的每天自动任务；智能体执行后结果统一进入「证据库」，账号与 DSH 调度配置集中在「账号与设置」。页面创建的任务会把带 jobId 的执行指令发到当前对话；用户要浏览某个超话、做内容穿透（超话博文下的评论命中关键词或情感倾向 → 进入评论者主页 → 看其进一步发言并截图其中符合关键词或情感倾向的博文）、或在超话发微博/给指定博文点赞/评论并截图时，优先在超话工作台创建任务，或调用 weibo_job_create 创建任务。',
   '执行任何超话任务必须使用 DSH 内置 computer use（cua_run_code），先加载 computer-use 技能，只在桌面 Chrome/Edge 的可见页面里操作；不要直接调用微博 API、用 HTTP 抓取/提交或脚本绕过页面，不要操作用户原有的窗口或标签页。',
   '收到【超话工作台任务指令】时：先 weibo_jobs({jobId}) 读取任务；只有任务为 queued 才调用 weibo_job_update({jobId,status:"running"}) 开始；所有真实看到的内容用 weibo_content_record 回写；每张关键截图都用 weibo_evidence_archive 把 cua_run_code 返回的 shot.path 复制归档；结束时 weibo_job_update({jobId,status:"done",...})，发微博/点赞/评论必须在当次 done 调用传 verified:true 且页面确实核实成功。',
   '同一 jobId 的指令可能被重复投递：每次执行前先 weibo_jobs 核对状态，若任务已经是 running（且不是你在本轮刚启动的）或已处于终态，不要重复操作页面或重复互动。截图归档要按任务传 purpose（context / hit / result / blocked），命中截图传 contentId=对应记录 ID，发微博/评论的结果截图传 contentId=已核实记录 ID，工作台在完成时会核对这些关联。',
@@ -29,8 +29,8 @@ const PROMPT = [
   '只记录页面实际可见的信息，数字/时间/链接看不到就留空，不编造。工作台数据与截图保存在 $DSH_HOME/storages/weibo-topic-desk；不要另存密码、Cookie 或令牌。',
   '内容穿透的执行规范：只从超话博文的评论开始判断命中，命中评论必须记录 authorProfileUrl（评论者主页链接）；只进入命中评论者的主页（同一作者一次、不超过任务上限），再检查其主页近期发言，把本身符合关键词或情感倾向的发言记为 kind="profile_post"（传 authorProfileUrl 与 sourceCommentId=触发评论的 record.id）。关键词命中由工作台按正文核对；情感倾向只能从任务配置的 sentiments 里选，必须保守、有原文依据，命中时传 matchedSentiments 与 matchReason（引用或概括体现倾向的原文），不得凭昵称/头像/话题猜测。每条命中评论和主页命中发言都要用 purpose="hit"、contentId=对应 record.id 截图；不符合条件的内容不要记录；0 命中要如实说明并归档查看页面截图。',
   '账号：桌面浏览器的微博登录由用户自行完成（可利用微博自身多账号）。收到指定了 accountId/账号昵称的任务时，先通过微博页面账号头像菜单里的「切换账号」切到昵称完全一致的账号并核实当前昵称，成功后调用 weibo_account_report({accountId,status:"ready"})；找不到账号、需重新登录或出现验证码时调用 weibo_account_report 标记 pending/expired 并报 blocked，绝不输入/询问密码或验证码、不添加账号、不擅自改用其他账号。收到「账号校验」任务时只切换核实、不互动。',
-  '每日定时：左侧「超话工作台 → 定时」把用户确认的、带任务周期的每日自动发微博/点赞/评论写入 DSH 定时服务。任务周期由开始日期与结束日期（按所设时区，含首尾两天）定义，只在周期内每天到点执行；周期结束后 DSH 不再投递，weibo_automation_run 也会拒绝周期外的 occurrence。到点会收到带 [SCHEDULE REMINDER] 的「超话工作台 · 每日自动化」消息，其中 occurrence_at 是本次调度的固定键：只调用一次 weibo_automation_run({automationId, occurrenceAt: occurrence_at的原样值})；outcome="created" 时立即完整执行返回的 prompt，outcome="duplicate" 时说明这次调度已有任务并停止，绝不重复操作页面或公开互动。不要遗漏/改写 occurrenceAt，不要自行改动已保存的正文/评论/目标/账号配置，也不要绕过 weibo_automation_run 直接执行。',
-  '创建、修改、暂停、删除账号登记或定时任务由用户在「账号」「定时」页面操作；用户只是询问时，可用 weibo_accounts / weibo_automations 只读查看并解释，不要擅自改动。',
+  '周期计划：左侧「超话工作台 → 周期计划」把用户确认的、带任务周期的每日自动发微博/点赞/评论写入 DSH 定时服务。任务周期由开始日期与结束日期（按所设时区，含首尾两天）定义，只在周期内每天到点执行；周期结束后 DSH 不再投递，weibo_automation_run 也会拒绝周期外的 occurrence。到点会收到带 [SCHEDULE REMINDER] 的「超话工作台 · 每日自动化」消息，其中 occurrence_at 是本次调度的固定键：只调用一次 weibo_automation_run({automationId, occurrenceAt: occurrence_at的原样值})；outcome="created" 时立即完整执行返回的 prompt，outcome="duplicate" 时说明这次调度已有任务并停止，绝不重复操作页面或公开互动。不要遗漏/改写 occurrenceAt，不要自行改动已保存的正文/评论/目标/账号配置，也不要绕过 weibo_automation_run 直接执行。',
+  '创建、修改、暂停、删除账号登记或定时任务由用户在「账号与设置」「周期计划」页面操作；用户只是询问时，可用 weibo_accounts / weibo_automations 只读查看并解释，不要擅自改动。',
 ].join('');
 
 function getService(ctx, name) {

@@ -138,6 +138,58 @@ test('penetration form accepts keywords or sentiments, profile caps, and archive
   assert.match(source, /kind: item\.kind \|\| 'post'/);
 });
 
+test('navigation is a single launch → plan → archive mainline with settings centralised', () => {
+  const tabsStart = source.indexOf('const TABS = [');
+  const tabsEnd = source.indexOf('];', tabsStart);
+  const tabsBlock = source.slice(tabsStart, tabsEnd + 2);
+  const ids = [...tabsBlock.matchAll(/id: '([^']+)'/g)].map((match) => match[1]);
+  assert.deepEqual(ids, ['overview', 'launch', 'automations', 'archive', 'settings']);
+  assert.doesNotMatch(tabsBlock, /id: '(browse|penetrate|interact|accounts)'/);
+
+  const appStart = source.indexOf('function App(props)');
+  const appEnd = source.indexOf('/* ------------------------------------------------------------------ css */');
+  const appBlock = source.slice(appStart, appEnd);
+  assert.match(appBlock, /const \[launchMode, setLaunchMode\] = useState\('browse'\)/);
+  assert.match(appBlock, /if \(nextTab === 'browse' \|\| nextTab === 'penetrate' \|\| nextTab === 'interact'\)/);
+  assert.match(appBlock, /setLaunchMode\(nextTab\);/);
+  assert.match(appBlock, /target = 'launch';/);
+  assert.match(appBlock, /else if \(nextTab === 'accounts'\) \{\s*target = 'settings';/);
+  assert.match(appBlock, /id: 'wbd-panel-launch'/);
+  assert.match(appBlock, /id: 'wbd-panel-settings'/);
+  assert.doesNotMatch(appBlock, /id: 'wbd-panel-browse'|id: 'wbd-panel-penetrate'|id: 'wbd-panel-interact'|id: 'wbd-panel-accounts'/);
+  assert.match(appBlock, /const handleLaunchCreated = useCallback/);
+  assert.match(appBlock, /setTimeout\(\(\) => go\('overview'\), 0\)/);
+
+  const launchStart = source.indexOf('function LaunchTab(props)');
+  const launchEnd = source.indexOf('function SettingsTab(props)');
+  const launchBlock = source.slice(launchStart, launchEnd);
+  assert.match(launchBlock, /\{ id: 'browse', labelKey: 'tab_browse', icon: 'eye' \}/);
+  assert.match(launchBlock, /\{ id: 'penetrate', labelKey: 'tab_penetrate', icon: 'scan' \}/);
+  assert.match(launchBlock, /\{ id: 'interact', labelKey: 'tab_interact', icon: 'pen' \}/);
+  assert.match(launchBlock, /h\(BrowseTab, props\)/);
+  assert.match(launchBlock, /h\(PenetrateTab, props\)/);
+  assert.match(launchBlock, /h\(InteractTab, props\)/);
+  assert.match(launchBlock, /wbd-launch-mode/);
+
+  const settingsEnd = source.indexOf('/* ---------------------------------------------------------- browse tab */');
+  const settingsBlock = source.slice(launchEnd, settingsEnd);
+  assert.match(settingsBlock, /h\(AccountsTab, props\)/);
+  assert.match(settingsBlock, /settings_fact_scheduler/);
+  assert.match(settingsBlock, /settings_fact_accounts/);
+  assert.match(settingsBlock, /settings_fact_evidence/);
+
+  const overviewStart = source.indexOf('function Overview(props)');
+  const overviewEnd = source.indexOf('/* ------------------------------------------------------- launch & settings */');
+  const overviewBlock = source.slice(overviewStart, overviewEnd);
+  assert.match(overviewBlock, /overview_alert_no_accounts/);
+  assert.match(overviewBlock, /overview_alert_scheduler_down/);
+  assert.match(overviewBlock, /action: \(\) => go\('launch'\)/);
+  assert.match(overviewBlock, /action: \(\) => go\('automations'\)/);
+  assert.match(overviewBlock, /action: \(\) => go\('settings'\)/);
+  assert.match(overviewBlock, /wbd-alert-band/);
+  assert.match(overviewBlock, /wbd-feature-status/);
+});
+
 test('factory registers main page, sidebar entry and locale; module mounts cleanly', async () => {
   let loaded = null;
   const previousWindow = globalThis.window;

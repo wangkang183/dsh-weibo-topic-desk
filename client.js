@@ -23,7 +23,7 @@ window.__ModuleLoader__.load({
     const T = {
       sidebar_label: '超话工作台',
       title: '超话工作台',
-      subtitle: '微博超话的浏览、穿透、互动留档、多账号与周期定时',
+      subtitle: '发起任务 · 周期计划 · 证据库，一个入口走完整个流程',
       engine: 'DSH 内置 Computer Use',
       sync_ok: '已同步',
       sync_wait: '同步中…',
@@ -37,10 +37,13 @@ window.__ModuleLoader__.load({
       copy_path: '复制路径',
 
       tab_overview: '总览',
+      tab_launch: '发起任务',
       tab_browse: '浏览超话',
       tab_penetrate: '内容穿透',
       tab_interact: '发帖互动',
-      tab_archive: '归档',
+      tab_automations: '周期计划',
+      tab_archive: '证据库',
+      tab_settings: '账号与设置',
 
       type_browse: '浏览超话',
       type_penetrate: '内容穿透',
@@ -75,37 +78,50 @@ window.__ModuleLoader__.load({
       job_times: '次',
       resend_confirm_text: '任务仍在等待接单。重新发送会让智能体再次收到同一任务指令；系统会按 jobId 去重，不会重复操作页面或重复互动。确认重发？',
       btn_view_archive: '查看归档',
-      btn_go_browse: '开始浏览超话',
-      btn_go_penetrate: '设定穿透关键词',
+      hero_cta_launch: '发起单次任务',
+      hero_cta_plan: '管理周期计划',
 
-      kicker: '微博超话 · 证据工作台',
-      hero_title_a: '从一个超话，',
-      hero_title_b: '读懂一场讨论。',
-      hero_desc: '先看当前博文，再按关键词往评论区探一层。发帖、点赞和评论也留在同一份归档里——支持多账号切换与周期定时（在任务周期内每天执行），每一步都经过真实页面，截图可回看。',
-      flow_title: '执行链路',
-      flow_1_title: '创建任务',
-      flow_1_desc: '填超话、关键词或互动内容',
-      flow_2_title: '桌面浏览器取证',
-      flow_2_desc: 'DSH Computer Use 操作可见页面',
-      flow_3_title: '核实并回写',
-      flow_3_desc: '博文、评论与截图写入工作台',
-      flow_note: '公开互动只在明确确认后执行一次',
+      kicker: '微博超话 · 一个入口，一条主线',
+      hero_title_a: '先选任务，',
+      hero_title_b: '剩下的交给工作流。',
+      hero_desc: '从现在做一次，到排成周期每天做，再到结果回看——主线只有三步：发起、执行、留档。账号与调度集中在「账号与设置」，不再散落在每个表单里。',
+      flow_title: '主线怎么走',
+      flow_1_title: '发起',
+      flow_1_desc: '发起单次任务，或创建带周期的计划',
+      flow_2_title: '执行',
+      flow_2_desc: '智能体在桌面浏览器操作并核实',
+      flow_3_title: '留档',
+      flow_3_desc: '内容与截图写入证据库，随时回看',
+      flow_note: '公开操作只在明确确认后执行；遇到登录、验证码或风控立即停下',
 
-      feature_1_title: '浏览超话',
-      feature_1_desc: '看这个超话此刻在讨论什么。记录作者、正文、时间与页面可见的互动数字。',
-      feature_1_b1: '输入超话链接或名称',
-      feature_1_b2: '可设查看条数，只读不互动',
-      feature_1_cta: '去浏览',
-      feature_2_title: '内容穿透',
-      feature_2_desc: '从博文评论里找符合关键词或情感倾向的人，再进入其主页，截图符合条件的主页发言。',
-      feature_2_b1: '评论先命中关键词或情感倾向',
-      feature_2_b2: '进入评论者主页，追到匹配的发言',
-      feature_2_cta: '设穿透条件',
-      feature_3_title: '发帖与互动',
-      feature_3_desc: '发微博、给指定博文点赞或评论。只做一次，在页面核实成功后截图归档。',
-      feature_3_b1: '公开操作前必须勾选确认',
-      feature_3_b2: '遇到登录、验证码或风控即停下',
-      feature_3_cta: '去互动',
+      feature_1_kicker: '方式 A · 现在做一次',
+      feature_1_title: '单次任务',
+      feature_1_desc: '浏览超话、从评论追到评论者主页，或发微博、点赞、评论。每次只做一件事，提交后交给智能体在当前对话执行。',
+      feature_1_b1: '浏览 / 穿透 / 发帖互动，统一从「发起任务」进入',
+      feature_1_b2: '公开操作逐条确认；页面核实后写入证据库',
+      feature_1_cta: '选择任务类型',
+      feature_2_kicker: '方式 B · 周期内每天做',
+      feature_2_title: '周期计划',
+      feature_2_desc: '给发文、点赞、评论设置任务周期（开始 / 结束日期）与每天时间；周期内由 DSH 每天到点触发，周期结束自动停止。',
+      feature_2_b1: '开始与结束日期都包含；周期外投递会被拒绝',
+      feature_2_b2: '绑定已就绪账号，到点新建会话执行并留档',
+      feature_2_cta: '创建或管理计划',
+      feature_3_kicker: '运行前提',
+      feature_3_title: '账号与设置',
+      feature_3_desc: '在浏览器里自行登录微博，工作台只登记并校验昵称。账号就绪后，发帖互动和周期计划才能安全地指定账号执行。',
+      feature_3_b1: '登记昵称 → 校验并切换 → 标记就绪',
+      feature_3_b2: '查看 DSH 定时服务状态与档案概况，都在设置里',
+      feature_3_cta: '打开账号与设置',
+      overview_accounts_ready: '就绪账号',
+      overview_plans_active: '个计划启用中',
+      overview_scheduler_down: 'DSH 定时服务不可用',
+      overview_alert_title: '开始前需要处理',
+      overview_alert_no_accounts: '还没有已就绪的账号。浏览和穿透仍可使用；发帖互动或创建周期计划前，请先到「账号与设置」登记并校验账号。',
+      overview_alert_scheduler_down: 'DSH 定时服务当前不可用，周期计划暂时不能创建、修改或启用；单次任务不受影响。',
+      launch_eyebrow: '发起任务',
+      launch_title: '先选做什么，再填这一次需要的信息',
+      launch_desc: '三类入口归到一处：浏览超话、内容穿透、发帖互动。选定后只显示这类任务需要填写的字段；提交后执行指令会送到当前对话，进度回到「总览」查看。',
+      launch_mode_hint: '任务类型',
 
       stat_evidence: '已归档截图',
       stat_evidence_sub: '复制进本地归档库',
@@ -116,8 +132,8 @@ window.__ModuleLoader__.load({
       stat_done: '已完成任务',
       stat_done_sub: '已核实并回写',
 
-      recent_title: '最近任务',
-      recent_desc: '所有任务都在当前对话里执行，状态和证据会自动回写。',
+      recent_title: '运行队列',
+      recent_desc: '你发起的单次任务和周期计划生成的任务都在这里：待执行 → 执行中 → 已完成 / 需处理；证据统一进入证据库。',
       recent_empty_title: '还没有任务',
       recent_empty_body: '选一种场景开始，工作台会把执行指令送到当前对话。',
       recent_browse_title: '最近浏览',
@@ -264,8 +280,6 @@ window.__ModuleLoader__.load({
       purpose_result: '互动结果',
       purpose_blocked: '卡点画面',
 
-      tab_accounts: '账号',
-      tab_automations: '定时',
       type_account_check: '账号校验',
       account_status_pending: '待校验',
       account_status_ready: '已就绪',
@@ -273,6 +287,14 @@ window.__ModuleLoader__.load({
       job_account_label: '账号',
 
       accounts_eyebrow: '浏览器账号',
+      settings_eyebrow: '账号与设置',
+      settings_title: '设置一次，所有任务共用',
+      settings_desc: '账号登记与校验、DSH 定时服务状态、证据库概况都集中在这里。发起任务和周期计划不再各自管理一套配置。',
+      settings_fact_accounts: '已就绪账号',
+      settings_fact_scheduler: 'DSH 定时服务',
+      settings_fact_evidence: '已归档截图',
+      settings_scheduler_ok: '可用',
+      settings_scheduler_down: '不可用',
       accounts_title: '让工作台知道该用哪个微博账号',
       accounts_desc: '你在桌面 Chrome/Edge 里自行登录微博，可使用微博自带的多账号。工作台只登记昵称和校验状态，不保存密码、验证码或 Cookie；任务指定账号时，智能体会先在页面里切换到昵称完全一致的账号，再执行操作。',
       account_nickname_label: '微博昵称',
@@ -325,8 +347,8 @@ window.__ModuleLoader__.load({
       auto_account_label: '执行账号',
       auto_account_ph: '请选择已就绪账号',
       auto_account_ready_only: '只能选择「已就绪」的账号；每次执行前智能体会在微博页面切到该昵称并核对。',
-      auto_account_none: '还没有已就绪账号。请先到「账号」登记昵称，点「校验并切换」成功后再回来创建定时任务。',
-      auto_go_accounts: '去账号页',
+      auto_account_none: '还没有已就绪账号。请先到「账号与设置」登记昵称，点「校验并切换」成功后再回来创建周期计划。',
+      auto_go_accounts: '去账号与设置',
       auto_account_not_ready: '当前选择的账号不是已就绪状态，请重新选择。',
       auto_type_label: '每天做什么',
       auto_time_label: '每天时间',
@@ -380,7 +402,7 @@ window.__ModuleLoader__.load({
       auto_runtime_missing_hint: 'DSH 中的调度记录已不存在，请删除后重新创建。',
       auto_ended_hint: '任务周期已结束；如需继续，请编辑并延长结束日期后保存，或删除后重新创建。',
       auto_form_note: '调度由 DSH 内置定时服务保存：只在任务周期内每天投递，周期结束自动停止；DSH Host 需要保持运行才会到点投递，如果停机错过多次，恢复后只补最近一次。定时公开动作必须由你明确确认。',
-      auto_edit_not_ready_account: '原账号目前不是已就绪状态，请先到「账号」校验，或改选其他已就绪账号后再保存。',
+      auto_edit_not_ready_account: '原账号目前不是已就绪状态，请先到「账号与设置」校验，或改选其他已就绪账号后再保存。',
     };
 
     const TYPE_META = {
@@ -402,12 +424,10 @@ window.__ModuleLoader__.load({
     const INTERACT_TYPES = ['publish', 'like', 'comment'];
     const TABS = [
       { id: 'overview', labelKey: 'tab_overview', icon: 'spark' },
-      { id: 'browse', labelKey: 'tab_browse', icon: 'eye' },
-      { id: 'penetrate', labelKey: 'tab_penetrate', icon: 'scan' },
-      { id: 'interact', labelKey: 'tab_interact', icon: 'pen' },
-      { id: 'accounts', labelKey: 'tab_accounts', icon: 'user' },
+      { id: 'launch', labelKey: 'tab_launch', icon: 'grid' },
       { id: 'automations', labelKey: 'tab_automations', icon: 'calendar' },
       { id: 'archive', labelKey: 'tab_archive', icon: 'archive' },
+      { id: 'settings', labelKey: 'tab_settings', icon: 'user' },
     ];
 
     /* -------------------------------------------------------------- icons */
@@ -962,10 +982,29 @@ window.__ModuleLoader__.load({
       const { state, t, go } = props;
       const stats = state.stats || {};
       const recent = (state.jobs || []).slice(0, 4);
+      const accounts = state.accounts || [];
+      const readyAccounts = accounts.filter((account) => account.status === 'ready').length;
+      const automations = state.automations || [];
+      const activePlans = automations.filter((automation) => automation.active && (!automation.runtime || automation.runtime.status === 'active')).length;
       const features = [
-        { id: 'browse', num: '01', icon: 'eye', title: t('feature_1_title'), desc: t('feature_1_desc'), b1: t('feature_1_b1'), b2: t('feature_1_b2'), cta: t('feature_1_cta') },
-        { id: 'penetrate', num: '02', icon: 'scan', title: t('feature_2_title'), desc: t('feature_2_desc'), b1: t('feature_2_b1'), b2: t('feature_2_b2'), cta: t('feature_2_cta') },
-        { id: 'interact', num: '03', icon: 'pen', title: t('feature_3_title'), desc: t('feature_3_desc'), b1: t('feature_3_b1'), b2: t('feature_3_b2'), cta: t('feature_3_cta') },
+        {
+          id: 'launch', num: 'A', icon: 'grid', kicker: t('feature_1_kicker'), title: t('feature_1_title'),
+          desc: t('feature_1_desc'), b1: t('feature_1_b1'), b2: t('feature_1_b2'), cta: t('feature_1_cta'),
+          action: () => go('launch'), status: '',
+        },
+        {
+          id: 'automations', num: 'B', icon: 'calendar', kicker: t('feature_2_kicker'), title: t('feature_2_title'),
+          desc: t('feature_2_desc'), b1: t('feature_2_b1'), b2: t('feature_2_b2'), cta: t('feature_2_cta'),
+          action: () => go('automations'),
+          status: state.schedulerAvailable ? `${activePlans} ${t('overview_plans_active')}` : t('overview_scheduler_down'),
+          ok: Boolean(state.schedulerAvailable),
+        },
+        {
+          id: 'settings', num: 'C', icon: 'user', kicker: t('feature_3_kicker'), title: t('feature_3_title'),
+          desc: t('feature_3_desc'), b1: t('feature_3_b1'), b2: t('feature_3_b2'), cta: t('feature_3_cta'),
+          action: () => go('settings'), status: `${readyAccounts} / ${accounts.length} ${t('overview_accounts_ready')}`,
+          ok: readyAccounts > 0,
+        },
       ];
       const statCards = [
         { key: 'evidence', icon: 'archive', label: t('stat_evidence'), value: stats.evidence || 0, sub: t('stat_evidence_sub') },
@@ -978,6 +1017,14 @@ window.__ModuleLoader__.load({
         { num: '02', title: t('flow_2_title'), desc: t('flow_2_desc') },
         { num: '03', title: t('flow_3_title'), desc: t('flow_3_desc') },
       ];
+      const alerts = [];
+      if (!readyAccounts) {
+        alerts.push({
+          key: 'accounts', text: t('overview_alert_no_accounts'),
+          actionLabel: t('feature_3_cta'), action: () => go('settings'),
+        });
+      }
+      if (!state.schedulerAvailable) alerts.push({ key: 'scheduler', text: t('overview_alert_scheduler_down') });
       return h(React.Fragment, null,
         h('section', { className: 'wbd-hero' },
           h('div', { className: 'wbd-hero-copy' },
@@ -986,9 +1033,9 @@ window.__ModuleLoader__.load({
             h('p', { className: 'wbd-hero-desc' }, t('hero_desc')),
             h('div', { className: 'wbd-hero-actions' },
               h('button', { type: 'button', className: 'wbd-btn is-primary is-lg', onClick: () => go('browse') },
-                h(Icon, { name: 'eye', size: 15 }), t('btn_go_browse'), h(Icon, { name: 'arrow', size: 15 })),
-              h('button', { type: 'button', className: 'wbd-btn is-lg', onClick: () => go('penetrate') },
-                h(Icon, { name: 'scan', size: 15 }), t('btn_go_penetrate')),
+                h(Icon, { name: 'grid', size: 15 }), t('hero_cta_launch'), h(Icon, { name: 'arrow', size: 15 })),
+              h('button', { type: 'button', className: 'wbd-btn is-lg', onClick: () => go('automations') },
+                h(Icon, { name: 'calendar', size: 15 }), t('hero_cta_plan')),
             ),
           ),
           h('div', { className: 'wbd-hero-flow' },
@@ -1006,21 +1053,35 @@ window.__ModuleLoader__.load({
           ),
         ),
         h('div', { className: 'wbd-feature-grid' },
-          features.map((feature) => h('article', { className: 'wbd-feature', key: feature.id },
+          features.map((feature) => h('article', { className: `wbd-feature${feature.id === 'launch' ? ' is-primary' : ''}`, key: feature.id },
             h('div', { className: 'wbd-feature-top' },
               h('span', { className: 'wbd-feature-icon' }, h(Icon, { name: feature.icon, size: 19 })),
               h('span', { className: 'wbd-feature-num' }, feature.num),
             ),
+            h('span', { className: 'wbd-feature-kicker' }, feature.kicker),
             h('h3', null, feature.title),
             h('p', { className: 'wbd-feature-desc' }, feature.desc),
+            feature.status ? h('span', { className: 'wbd-feature-status', 'data-ok': feature.ok ? 'true' : 'false' },
+              h('span', { className: 'wbd-status-dot', 'aria-hidden': true }), feature.status) : null,
             h('ul', { className: 'wbd-feature-list' },
               h('li', null, h(Icon, { name: 'check', size: 13 }), feature.b1),
               h('li', null, h(Icon, { name: 'check', size: 13 }), feature.b2),
             ),
-            h('button', { type: 'button', className: 'wbd-feature-link', onClick: () => go(feature.id) },
+            h('button', { type: 'button', className: 'wbd-feature-link', onClick: feature.action },
               feature.cta, h(Icon, { name: 'arrow', size: 14 })),
           )),
         ),
+        alerts.length
+          ? h('section', { className: 'wbd-alert-band', role: 'status', 'aria-label': t('overview_alert_title') },
+              h('div', { className: 'wbd-alert-title' }, h(Icon, { name: 'alert', size: 14 }), h('span', null, t('overview_alert_title'))),
+              h('div', { className: 'wbd-alert-items' },
+                alerts.map((alert) => h('div', { className: 'wbd-alert-item', key: alert.key },
+                  h('span', null, alert.text),
+                  alert.actionLabel ? h('button', { type: 'button', className: 'wbd-btn is-sm', onClick: alert.action }, alert.actionLabel) : null,
+                )),
+              ),
+            )
+          : null,
         h('div', { className: 'wbd-stat-grid' },
           statCards.map((card) => h('div', { className: 'wbd-stat', key: card.key },
             h('div', { className: 'wbd-stat-head' }, h(Icon, { name: card.icon, size: 14 }), h('span', null, card.label)),
@@ -1043,6 +1104,71 @@ window.__ModuleLoader__.load({
             emptyBody: t('recent_empty_body'),
           }),
         ),
+      );
+    }
+
+    /* ------------------------------------------------------- launch & settings */
+
+    function LaunchTab(props) {
+      const { t, launchMode, onLaunchMode } = props;
+      const modes = [
+        { id: 'browse', labelKey: 'tab_browse', icon: 'eye' },
+        { id: 'penetrate', labelKey: 'tab_penetrate', icon: 'scan' },
+        { id: 'interact', labelKey: 'tab_interact', icon: 'pen' },
+      ];
+      return h('div', { className: 'wbd-launch' },
+        h('section', { className: 'wbd-launch-head' },
+          h('div', { className: 'wbd-launch-copy' },
+            h('span', { className: 'wbd-eyebrow' }, t('launch_eyebrow')),
+            h('h2', null, t('launch_title')),
+            h('p', null, t('launch_desc')),
+          ),
+          h('div', { className: 'wbd-launch-modes', role: 'group', 'aria-label': t('launch_mode_hint') },
+            modes.map((mode) => h('button', {
+              key: mode.id, type: 'button', className: 'wbd-launch-mode', 'data-active': launchMode === mode.id,
+              'aria-pressed': launchMode === mode.id, onClick: () => onLaunchMode(mode.id),
+            },
+              h(Icon, { name: mode.icon, size: 15 }),
+              h('span', null, t(mode.labelKey)),
+            )),
+          ),
+        ),
+        launchMode === 'browse'
+          ? h(BrowseTab, props)
+          : launchMode === 'penetrate'
+            ? h(PenetrateTab, props)
+            : h(InteractTab, props),
+      );
+    }
+
+    function SettingsTab(props) {
+      const { state, t } = props;
+      const accounts = state.accounts || [];
+      const readyAccounts = accounts.filter((account) => account.status === 'ready').length;
+      const facts = [
+        { key: 'accounts', label: t('settings_fact_accounts'), value: `${readyAccounts} / ${accounts.length}`, ok: readyAccounts > 0 },
+        {
+          key: 'scheduler', label: t('settings_fact_scheduler'),
+          value: state.schedulerAvailable ? t('settings_scheduler_ok') : t('settings_scheduler_down'),
+          ok: Boolean(state.schedulerAvailable),
+        },
+        { key: 'evidence', label: t('settings_fact_evidence'), value: String((state.stats && state.stats.evidence) || 0), ok: null },
+      ];
+      return h('div', { className: 'wbd-settings' },
+        h('section', { className: 'wbd-settings-band' },
+          h('div', { className: 'wbd-settings-copy' },
+            h('span', { className: 'wbd-eyebrow' }, t('settings_eyebrow')),
+            h('h2', null, t('settings_title')),
+            h('p', null, t('settings_desc')),
+          ),
+          h('div', { className: 'wbd-settings-facts' },
+            facts.map((fact) => h('div', { className: 'wbd-settings-fact', key: fact.key, 'data-ok': fact.ok === null ? undefined : String(fact.ok) },
+              h('span', null, fact.label),
+              h('strong', null, fact.value),
+            )),
+          ),
+        ),
+        h(AccountsTab, props),
       );
     }
 
@@ -1990,7 +2116,7 @@ window.__ModuleLoader__.load({
               ? h('div', { className: 'wbd-warning-box' },
                   h(Icon, { name: 'alert', size: 14 }),
                   h('span', null, t('auto_account_none')),
-                  h('button', { type: 'button', className: 'wbd-btn is-sm', onClick: () => props.go('accounts') }, t('auto_go_accounts')),
+                  h('button', { type: 'button', className: 'wbd-btn is-sm', onClick: () => props.go('settings') }, t('auto_go_accounts')),
                 )
               : null,
             editingId && form.accountId && !readyAccounts.some((account) => account.id === form.accountId)
@@ -2361,6 +2487,7 @@ window.__ModuleLoader__.load({
       const [syncedAt, setSyncedAt] = useState(null);
       const [reloadKey, setReloadKey] = useState(0);
       const [tab, setTab] = useState('overview');
+      const [launchMode, setLaunchMode] = useState('browse');
       const [toast, setToast] = useState(null);
       const toastTimer = useRef(null);
       const rootRef = useRef(null);
@@ -2476,11 +2603,24 @@ window.__ModuleLoader__.load({
       }, [notify, state, t]);
 
       const go = useCallback((nextTab) => {
-        setTab(nextTab);
+        let target = nextTab;
+        if (nextTab === 'browse' || nextTab === 'penetrate' || nextTab === 'interact') {
+          setLaunchMode(nextTab);
+          target = 'launch';
+        } else if (nextTab === 'accounts') {
+          target = 'settings';
+        }
+        setTab(target);
         try {
           if (rootRef.current && typeof rootRef.current.scrollTo === 'function') rootRef.current.scrollTo({ top: 0, behavior: 'smooth' });
         } catch { /* scroll is optional */ }
       }, []);
+
+      const handleLaunchCreated = useCallback(async (data) => {
+        const sent = await handleCreated(data);
+        setTimeout(() => go('overview'), 0);
+        return sent;
+      }, [handleCreated, go]);
 
       if (!state) {
         return h('div', { className: 'wbd-root', ref: rootRef },
@@ -2541,23 +2681,20 @@ window.__ModuleLoader__.load({
             h('div', { className: 'wbd-tabpanel', id: 'wbd-panel-overview', role: 'tabpanel', 'aria-labelledby': 'wbd-tab-overview', hidden: tab !== 'overview' },
               h(Overview, { ...tabProps, go, onDispatch: handleDispatchJob, onCopy: handleCopyJob }),
             ),
-            h('div', { className: 'wbd-tabpanel', id: 'wbd-panel-browse', role: 'tabpanel', 'aria-labelledby': 'wbd-tab-browse', hidden: tab !== 'browse' },
-              h(BrowseTab, { ...tabProps, onCreated: handleCreated, onDispatch: handleDispatchJob, onCopy: handleCopyJob }),
-            ),
-            h('div', { className: 'wbd-tabpanel', id: 'wbd-panel-penetrate', role: 'tabpanel', 'aria-labelledby': 'wbd-tab-penetrate', hidden: tab !== 'penetrate' },
-              h(PenetrateTab, { ...tabProps, onCreated: handleCreated, onDispatch: handleDispatchJob, onCopy: handleCopyJob }),
-            ),
-            h('div', { className: 'wbd-tabpanel', id: 'wbd-panel-interact', role: 'tabpanel', 'aria-labelledby': 'wbd-tab-interact', hidden: tab !== 'interact' },
-              h(InteractTab, { ...tabProps, onCreated: handleCreated, onDispatch: handleDispatchJob, onCopy: handleCopyJob }),
-            ),
-            h('div', { className: 'wbd-tabpanel', id: 'wbd-panel-accounts', role: 'tabpanel', 'aria-labelledby': 'wbd-tab-accounts', hidden: tab !== 'accounts' },
-              h(AccountsTab, { ...tabProps, applyState: setState, notify, onCreated: handleCreated, onDispatch: handleDispatchJob, onCopy: handleCopyJob }),
+            h('div', { className: 'wbd-tabpanel', id: 'wbd-panel-launch', role: 'tabpanel', 'aria-labelledby': 'wbd-tab-launch', hidden: tab !== 'launch' },
+              h(LaunchTab, {
+                ...tabProps, launchMode, onLaunchMode: setLaunchMode, onCreated: handleLaunchCreated,
+                onDispatch: handleDispatchJob, onCopy: handleCopyJob,
+              }),
             ),
             h('div', { className: 'wbd-tabpanel', id: 'wbd-panel-automations', role: 'tabpanel', 'aria-labelledby': 'wbd-tab-automations', hidden: tab !== 'automations' },
               h(AutomationsTab, { ...tabProps, applyState: setState, notify, go }),
             ),
             h('div', { className: 'wbd-tabpanel', id: 'wbd-panel-archive', role: 'tabpanel', 'aria-labelledby': 'wbd-tab-archive', hidden: tab !== 'archive' },
               h(ArchiveTab, { ...tabProps, notify, onCopy: handleCopyJob }),
+            ),
+            h('div', { className: 'wbd-tabpanel', id: 'wbd-panel-settings', role: 'tabpanel', 'aria-labelledby': 'wbd-tab-settings', hidden: tab !== 'settings' },
+              h(SettingsTab, { ...tabProps, applyState: setState, notify, go, onCreated: handleCreated, onDispatch: handleDispatchJob, onCopy: handleCopyJob }),
             ),
           ),
           h('footer', { className: 'wbd-footer' },
@@ -2763,6 +2900,7 @@ window.__ModuleLoader__.load({
   transition: border-color .18s ease, transform .18s ease;
 }
 .wbd-feature:hover { border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 38%, var(--dsw-alias-border-l1)); transform: translateY(-1px); }
+.wbd-feature.is-primary { border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 32%, var(--dsw-alias-border-l1)); }
 .wbd-feature-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .wbd-feature-icon {
   width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center;
@@ -2771,8 +2909,26 @@ window.__ModuleLoader__.load({
   border: 1px solid color-mix(in srgb, var(--dsw-alias-brand-primary) 18%, var(--dsw-alias-border-l1));
 }
 .wbd-feature-num { color: var(--dsw-alias-label-secondary); opacity: .72; font-size: 11.5px; font-weight: 650; letter-spacing: .08em; font-variant-numeric: tabular-nums; }
+.wbd-feature-kicker { margin-top: 13px; color: var(--dsw-alias-brand-primary); font-size: 11.4px; font-weight: 650; letter-spacing: .045em; line-height: 1.45; }
+.wbd-feature .wbd-feature-kicker + h3 { margin-top: 5px; }
 .wbd-feature h3 { margin-top: 14px; font-size: 17px; font-weight: 660; letter-spacing: -0.015em; line-height: 1.35; }
 .wbd-feature-desc { margin-top: 7px; color: var(--dsw-alias-label-secondary); font-size: 13px; line-height: 1.7; flex: 1; }
+.wbd-feature-status {
+  display: inline-flex; align-items: center; align-self: flex-start; gap: 6px; margin-top: 10px; padding: 3px 9px;
+  border-radius: 999px; border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-2);
+  color: var(--dsw-alias-label-secondary); font-size: 11.3px; line-height: 1.55;
+}
+.wbd-feature-status[data-ok="true"] {
+  color: var(--dsw-alias-state-success-primary);
+  border-color: color-mix(in srgb, var(--dsw-alias-state-success-primary) 28%, var(--dsw-alias-border-l1));
+  background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 7%, var(--dsw-alias-bg-layer-2));
+}
+.wbd-feature-status[data-ok="false"] {
+  color: var(--dsw-alias-state-warn-primary);
+  border-color: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 28%, var(--dsw-alias-border-l1));
+  background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 7%, var(--dsw-alias-bg-layer-2));
+}
+.wbd-feature-status .wbd-status-dot { width: 5px; height: 5px; flex-basis: 5px; background: currentColor; }
 .wbd-feature-list { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-direction: column; gap: 6px; }
 .wbd-feature-list li { display: flex; align-items: flex-start; gap: 7px; color: var(--dsw-alias-label-secondary); font-size: 12.2px; line-height: 1.5; }
 .wbd-feature-list svg { flex: 0 0 auto; margin-top: 2px; color: var(--dsw-alias-state-success-primary); }
@@ -2782,6 +2938,50 @@ window.__ModuleLoader__.load({
   transition: gap .15s ease;
 }
 .wbd-feature-link:hover { gap: 8px; }
+
+.wbd-alert-band {
+  display: flex; flex-direction: column; gap: 9px; margin-top: 16px; padding: 13px 15px;
+  border-radius: 14px; border: 1px solid color-mix(in srgb, var(--dsw-alias-state-warn-primary) 28%, var(--dsw-alias-border-l1));
+  background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 4%, var(--dsw-alias-bg-layer-1));
+}
+.wbd-alert-title { display: flex; align-items: center; gap: 7px; color: var(--dsw-alias-state-warn-primary); font-size: 12px; font-weight: 650; letter-spacing: .02em; }
+.wbd-alert-items { display: flex; flex-direction: column; gap: 8px; }
+.wbd-alert-item { display: flex; align-items: center; justify-content: space-between; gap: 8px 14px; flex-wrap: wrap; }
+.wbd-alert-item > span { flex: 1 1 360px; color: var(--dsw-alias-label-secondary); font-size: 12.5px; line-height: 1.65; }
+
+.wbd-launch-head, .wbd-settings-band {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 14px 24px; flex-wrap: wrap;
+  margin-bottom: 16px; padding: 18px 20px; border-radius: 16px;
+  border: 1px solid var(--dsw-alias-border-l1);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--dsw-alias-brand-primary) 7%, var(--dsw-alias-bg-layer-1)) 0%, var(--dsw-alias-bg-layer-1) 62%);
+}
+.wbd-launch-copy, .wbd-settings-copy { min-width: 0; max-width: 720px; }
+.wbd-launch-copy h2, .wbd-settings-copy h2 { margin-top: 5px; font-size: 20px; line-height: 1.35; font-weight: 660; letter-spacing: -0.02em; }
+.wbd-launch-copy p, .wbd-settings-copy p { margin-top: 6px; color: var(--dsw-alias-label-secondary); font-size: 12.8px; line-height: 1.68; }
+.wbd-launch-modes { display: flex; flex-wrap: wrap; gap: 8px; }
+.wbd-launch-mode {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 12px; border-radius: 10px;
+  border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-1);
+  color: var(--dsw-alias-label-secondary); font-size: 12.6px; font-weight: 600; line-height: 1; cursor: pointer;
+  transition: color .15s ease, border-color .15s ease, background .15s ease;
+}
+.wbd-launch-mode:hover { color: var(--dsw-alias-label-primary); border-color: var(--dsw-alias-border-l2); }
+.wbd-launch-mode[data-active="true"] {
+  color: var(--dsw-alias-brand-primary);
+  border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 38%, var(--dsw-alias-border-l1));
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 10%, var(--dsw-alias-bg-layer-1));
+}
+.wbd-launch-mode:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
+
+.wbd-settings-facts { display: flex; flex-wrap: wrap; gap: 8px; }
+.wbd-settings-fact {
+  display: flex; flex-direction: column; gap: 2px; min-width: 112px; padding: 9px 11px;
+  border-radius: 11px; border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-1);
+}
+.wbd-settings-fact span { color: var(--dsw-alias-label-secondary); font-size: 11.3px; line-height: 1.4; }
+.wbd-settings-fact strong { font-size: 14px; font-weight: 660; letter-spacing: -0.01em; }
+.wbd-settings-fact[data-ok="true"] strong { color: var(--dsw-alias-state-success-primary); }
+.wbd-settings-fact[data-ok="false"] strong { color: var(--dsw-alias-state-warn-primary); }
 
 .wbd-stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
 .wbd-stat { display: flex; flex-direction: column; padding: 14px 16px 14px; border-radius: 15px; border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-1); min-width: 0; }
