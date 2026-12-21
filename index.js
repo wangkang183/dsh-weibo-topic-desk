@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs';
 import { createWeiboStore } from './store.js';
 import { createTools } from './tools.js';
 import { createAutomationManager } from './automations.js';
+import { registerDshGo } from './mobile.js';
 
 const ROUTE = '/weibo-desk';
 const STATE_PATH = `${ROUTE}/state`;
@@ -32,6 +33,7 @@ const PROMPT = [
   '账号：桌面浏览器的微博登录由用户自行完成（可利用微博自身多账号）。收到指定了 accountId/账号昵称的任务时，先通过微博页面账号头像菜单里的「切换账号」切到昵称完全一致的账号并核实当前昵称，成功后调用 weibo_account_report({accountId,status:"ready"})；找不到账号、需重新登录或出现验证码时调用 weibo_account_report 标记 pending/expired 并报 blocked，绝不输入/询问密码或验证码、不添加账号、不擅自改用其他账号。收到「账号校验」任务时只切换核实、不互动。',
   '造势计划：左侧「超话工作台 → 造势计划」把用户确认的、带任务周期的每日自动发微博/点赞/评论写入 DSH 定时服务。任务周期由开始日期与结束日期（按所设时区，含首尾两天）定义，只在周期内每天到点执行；周期结束后 DSH 不再投递，weibo_automation_run 也会拒绝周期外的 occurrence。到点会收到带 [SCHEDULE REMINDER] 的「超话工作台 · 每日自动化」消息，其中 occurrence_at 是本次调度的固定键：只调用一次 weibo_automation_run({automationId, occurrenceAt: occurrence_at的原样值})；outcome="created" 时立即完整执行返回的 prompt（prompt 里已按日期选好当天主文案或备选文案），outcome="duplicate" 时说明这次调度已有任务并停止，绝不重复操作页面或公开互动。不要遗漏/改写 occurrenceAt，不要自行改动已保存的正文/评论/目标/账号配置，也不要绕过 weibo_automation_run 直接执行。',
   '创建、修改、暂停、删除账号登记或造势计划由用户在「账号与设置」「造势计划」页面操作；反黑案件由用户在「反黑工作台」维护并手动导出证据包，智能体不要自动提交举报、发送私信或发布澄清回应。用户只是询问时，可用 weibo_accounts / weibo_automations 只读查看并解释，不要擅自改动。',
+  '在 DSH Go 手机端，本插件还提供原生「超话工作台」面板和输入框状态条：可快速查看今日摘要、暂停/启用造势计划、结案/重开反黑案件、复制摘要。原生面板不编辑案件正文、不新建或修改排期、不导出证据包、不执行公开互动或举报；这些操作由用户在网页版超话工作台（DSH Go 的「全部功能 › 插件」或对话详情 ›「插件」网页岛）完成。',
 ].join('');
 
 function getService(ctx, name) {
@@ -323,4 +325,5 @@ export function apply(ctx) {
   registerRoutes(ctx, store, manager);
   registerTools(ctx, store, manager);
   registerPrompt(ctx);
+  registerDshGo(ctx, store, manager);
 }

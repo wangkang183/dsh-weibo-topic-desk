@@ -4376,6 +4376,50 @@ window.__ModuleLoader__.load({
 @media (prefers-reduced-motion: reduce) {
   .wbd-root *, .wbd-root *::before, .wbd-root *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
 }
+
+/* mobile & DSH Go web-island ergonomics */
+.wbd-root { -webkit-text-size-adjust: 100%; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+@media (pointer: coarse), (max-width: 700px) {
+  .wbd-btn { min-height: 44px; }
+  .wbd-btn.is-lg { min-height: 46px; }
+  .wbd-btn.is-sm { min-height: 44px; padding-left: 12px; padding-right: 12px; }
+  .wbd-iconbtn { width: 44px; height: 44px; flex-basis: 44px; }
+  .wbd-tab { min-height: 44px; padding-top: 10px; padding-bottom: 10px; }
+  .wbd-quick-btn, .wbd-launch-mode, .wbd-subtab, .wbd-segment-btn { min-height: 44px; }
+  .wbd-input, .wbd-select { height: 46px; font-size: 16px; }
+  .wbd-textarea { min-height: 128px; font-size: 16px; }
+  .wbd-link-option { min-height: 44px; align-items: center; padding: 8px 6px; }
+  .wbd-link-option input { width: 22px; height: 22px; margin-top: 0; }
+  .wbd-case-mini { min-height: 44px; }
+  .wbd-footer .wbd-btn.is-sm { min-height: 44px; }
+}
+@media (max-width: 700px) {
+  .wbd-shell {
+    padding-left: max(15px, env(safe-area-inset-left, 0px));
+    padding-right: max(15px, env(safe-area-inset-right, 0px));
+    padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  }
+  .wbd-tabs { scrollbar-width: none; -ms-overflow-style: none; }
+  .wbd-tabs::-webkit-scrollbar { display: none; }
+  .wbd-toast { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); max-width: calc(100vw - 24px); }
+  .wbd-modal { max-height: calc(100dvh - 24px); }
+  .wbd-form-head .wbd-btn.is-sm { align-self: flex-start; }
+  .wbd-feature { padding-left: 17px; padding-right: 17px; }
+  .wbd-case-mini { padding-left: 14px; padding-right: 14px; }
+  .wbd-case-evidence { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .wbd-case-actions { gap: 7px; }
+  .wbd-case-actions .wbd-record-spacer { flex-basis: 100%; height: 0; }
+  .wbd-stat-sub { line-height: 1.55; }
+}
+@media (max-width: 430px) {
+  .wbd-tabs { gap: 0; padding: 4px 3px; }
+  .wbd-tab { flex: 1 1 0; min-width: 0; justify-content: center; gap: 4px; padding-left: 3px; padding-right: 3px; font-size: 11.8px; letter-spacing: 0; }
+  .wbd-hero-title { font-size: 30px; }
+  .wbd-shell { padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); }
+  .wbd-case-evidence { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wbd-form-foot { gap: 8px; }
+  .wbd-form-foot .wbd-btn.is-lg { width: 100%; }
+}
 `;
 
     /* ------------------------------------------------------------ mounting */

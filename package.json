@@ -1,9 +1,9 @@
 {
   "name": "@local/weibo-topic-desk",
-  "version": "1.5.1",
+  "version": "1.6.0",
   "private": true,
   "type": "module",
-  "description": "微博超话工作台 1.5.1（合规边界内的造势与反黑）：今日行动台 / 造势计划 / 反黑工作台 / 证据库 / 账号与设置；采用「应援手账 × 取证简报」的编辑式视觉——衬线大标题、票据式流程卡、连体栏目台账与经纬网格底纹。造势计划支持任务周期内文案日期轮换；反黑工作台整理公开证据、事实核对与澄清建议并导出 Markdown 证据包；真实页面操作交给 DSH 内置 computer use（cua_run_code）。",
+  "description": "微博超话工作台 1.6.0（合规边界内的造势与反黑，移动端适配 DSH Go）：今日行动台 / 造势计划 / 反黑工作台 / 证据库 / 账号与设置，采用「应援手账 × 取证简报」的编辑式视觉。新增 DSH Go 原生手机面板与输入框状态条（今日摘要、造势计划启停、反黑案件结案/重开、复制摘要）；网页工作台补齐触控尺寸、安全区、16px 表单与移动端布局，可在 DSH Go 网页岛中使用；兼容 DSH 0.3.0-rc.2 起。",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
@@ -16,6 +16,7 @@
     "automations.js",
     "tools.js",
     "client.js",
+    "mobile.js",
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
@@ -23,7 +24,7 @@
     "scripts/dsh-node.ps1"
   ],
   "engines": {
-    "dsh": "^0.3.0-rc.4"
+    "dsh": ">=0.3.0-rc.2 <0.4.0-0"
   },
   "dsh": {
     "bundle": {
@@ -35,6 +36,53 @@
       "inject": [
         "@deepseek-ai/dsh-client-ui-layout",
         "@deepseek-ai/dsh-client-ui-sidebar"
+      ]
+    }
+  },
+  "dshGo": {
+    "v": 1,
+    "title": {
+      "zh": "超话工作台",
+      "en": "Weibo Desk"
+    },
+    "icon": "star",
+    "contributes": {
+      "composer.actions": [
+        {
+          "id": "open-desk",
+          "label": {
+            "zh": "超话工作台",
+            "en": "Weibo Desk"
+          },
+          "icon": "star",
+          "effect": {
+            "type": "open",
+            "page": "panel:desk"
+          }
+        }
+      ],
+      "composer.strip": [
+        {
+          "id": "brief",
+          "icon": "star",
+          "panel": "desk"
+        }
+      ],
+      "panels": [
+        {
+          "id": "desk",
+          "title": {
+            "zh": "超话工作台",
+            "en": "Weibo Desk"
+          },
+          "icon": "star",
+          "placement": [
+            "features",
+            "chat.panel",
+            "plugin"
+          ],
+          "presentation": "sheet"
+        }
       ]
     }
   }

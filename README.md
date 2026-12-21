@@ -138,6 +138,49 @@ DSH 的微博超话工作台（v1.5）：在合规边界内帮助用户**为喜�
 - 浏览器与 DSH 的首次应用授权、系统输入授权仍由 DSH Computer Use 自身负责；审批不可用或被拒绝时，任务无法完成并会说明卡点。
 - UI 文案目前为中文（英文 locale 与中文共用同一份字典以避免缺键）。
 
+## 在 DSH Go 手机端使用（1.6.0）
+
+本插件同时带 **DSH Web 半侧**和 **DSH Go 原生半侧**，安装同一包即可两边使用；DSH Go 的 `dshGo` 声明在普通 DSH Web 上不生效、互不影响。适配对象是社区项目 [ccch1mneyyy/dsh-Go](https://github.com/ccch1mneyyy/dsh-Go)（Flutter 原生 App + DSH 引擎）。
+
+### 原生手机面板
+
+DSH Go 会按 `package.json` 的 `dshGo` 清单显示三个入口，实际由 `mobile.js` 提供数据与动作：
+
+- **输入框上方胶囊「超话工作台」**：点一下打开原生面板（弹层）。
+- **输入框上方状态条**：实时显示「造势 N · 反黑 N · 证据 N」，点开同一面板。
+- **全部功能 › 插件 / 对话详情 › 插件 / 插件详情**：原生面板「超话工作台」；面板内分 **今日 / 造势 / 反黑 / 证据** 四个页签。
+
+原生面板不运行插件网页代码，加载轻，适合在手机上快速查看与处理：
+
+| 可以做 | 说明 |
+|---|---|
+| 看今日摘要 | 启用计划、未结案件、就绪账号、证据截图四个指标；账号未就绪、阻塞/失败任务、高严重度待处理案件会优先提醒 |
+| 查看最近任务 | 排队、执行中、已完成、阻塞、失败状态与截图/博文/评论计数 |
+| 暂停 / 启用造势计划 | 点计划行右侧的「暂停」或「启用」；走原有 `automations` 调度服务，结束周期后不能直接启用 |
+| 结案 / 重开反黑案件 | 点案件行右侧的「结案」或已结案件里的「重开」；只改本地案件状态，可逆 |
+| 看最近案件的事实核对与建议口径 | 原生「反黑」页签直接展示最近更新案件的被质疑说法、事实核对、建议口径与关联数量 |
+| 复制今日摘要 / 刷新 | 「复制今日摘要」把当前计划、未结案件核对稿与证据计数复制到剪贴板；「刷新数据」立即重新拉取 |
+
+**原生面板不做的事**：不编辑案件正文、不新建或修改排期、不校验账号、不导出证据包、不执行任何公开互动或举报；这些仍在网页工作台完成。面板数据约每 2.5 秒同步一次，操作后自动更新。按钮点按即执行（暂停/启停与结案/重开可逆），不涉及公开内容发布。
+
+### 手机网页工作台（DSH Go 网页岛）
+
+原有整页「超话工作台」仍可通过 DSH Go 的 **全部功能 › 插件**（或对话详情 ›「插件」）作为网页岛打开；无原生可用时也会回退到网页版入口。1.6.0 为手机补了：
+
+- 粗指针/窄屏下的 **44px 最小触控目标**（按钮、标签页、快捷按钮、复选框行、图标按钮）、46px 输入框与选择框；
+- 输入框/文本框 **16px 字号**，避免 iOS WebView 聚焦时自动放大；
+- `env(safe-area-inset-*)` 安全区、`100dvh` 弹窗高度、底部提示条安全区、隐藏横向滚动条；
+- 更紧凑的 390px 导航与移动端栏距；原三列连体台账/截图网格在窄屏自动折叠，表单保持单列。
+
+网页岛仍受 DSH Go 的结构限制：首次打开约需 200 MB 额外内存、1–3 秒冷启动（DSH Go 文档的模拟器估测，真机未验证）。如果只想快速查看状态，优先用上面的原生面板；需要完整编辑时再打开网页岛。
+
+### 安装与兼容
+
+- DSH Go 最新 Release（v2.2.0，2026-12-20）内置 DSH `0.3.0-rc.2`；本插件 `engines.dsh` 已放宽为 `>=0.3.0-rc.2 <0.4.0-0`。已用 rc.2 的 `@deepseek-ai/dsh-schedule` 域校验器跑过每日时间与 RRULE 周期兼容测试（通过），并在本机 DSH `0.3.0-rc.4` 上跑完整测试。
+- 原生面板/状态条/胶囊需要目标主机带 DSH Go 桥接。手机本机引擎自带桥接；SSH 主机需另行安装兼容桥并让路由可达；中转主机不提供原生面板（网页岛也不可用）。没有桥时不影响插件工具与桌面 Web 工作台。
+- 在目标主机的 `web` profile 安装：`dsh plugin --profile web add <插件目录>`。Android 本机引擎的「从本地导入」接受 npm pack 生成的 `.tgz`；Release 同时提供 `.tgz` 与 `.zip`。
+- 兼容校验：`package.json` 的 `dshGo` 清单通过 DSH Go 官方 `sdk/plugin-kit` 校验，`--load` 加载实际宿主代码后注册 3 个原生位置（面板 `desk`、状态条 `brief`、胶囊 `open-desk`），中英文 6 个视图全部 `ok`（仅有自动对比度校正提示）。**未在真机 DSH Go 上做点击验收**；实际效果取决于 App 版本（v2 视图、`chat.panel` / `plugin` / `presentation: sheet` 等新位置需较新 App，老 App 自动退回 v1 摘要视图）。
+
 ## 本地开发与测试
 
 本插件无构建步骤、无第三方运行依赖。源码文件：
@@ -147,15 +190,16 @@ DSH 的微博超话工作台（v1.5）：在合规边界内帮助用户**为喜�
 - `automations.js`：周期定时与 DSH 定时服务的桥接（RRULE 周期生成、create/edit/pause/remove）
 - `tools.js`：九个 Agent 工具的定义
 - `client.js`：整页工作台（React 通过 DSH 的 `window.__ModuleLoader__` 提供）
+- `mobile.js`：DSH Go 原生手机面板/状态条（JSON 视图 v2 + v1 摘要降级、数据轮询、原生动作）
 - `icon.svg`、`locale/*.json`、`cordis.patch.yml`
 
 如果 PATH 里没有 Node，可用随 DSH 提供的 Electron 运行测试（PowerShell）：
 
 ```powershell
-.\scripts\dsh-node.ps1 --test test/core.test.mjs test/client-static.test.mjs test/host-static.test.mjs test/accounts-automations.test.mjs test/dsh-schedule-compat.test.mjs
+.\scripts\dsh-node.ps1 --test test/core.test.mjs test/client-static.test.mjs test/host-static.test.mjs test/accounts-automations.test.mjs test/dsh-schedule-compat.test.mjs test/mobile.test.mjs
 ```
 
-`test/core.test.mjs` 覆盖任务校验、关键词穿透、公开互动确认、运行态门禁、截图复制归档、完成条件、工具调用和反黑案件生命周期/关联校验/持久化；`test/accounts-automations.test.mjs` 用假的 DSH 定时服务覆盖账号登记/校验/改名重置、造势计划 create/update/pause/remove、任务周期校验、文案按日期轮换、回滚、`occurrence_at` 绑定去重、跨时区/改时区不可绕过、周期外 occurrence 拒绝、旧 occurrence 拒绝、登录失效门禁和新增工具；`test/dsh-schedule-compat.test.mjs` 直接调用本机安装的 DSH Schedule 校验器验证 `HH:mm:ss` 格式以及新生成的每日 RRULE 周期、中段起跑和跨夏令时触发时间；`test/client-static.test.mjs` 覆盖文案/图标键、主题 token 约束、编辑式视觉识别层（衬线字体、连体台账、票据流程卡、非阻塞入场动画）、目标驱动信息架构、反黑案件与导出 UI、文案轮换、证据按案件筛选、周期表单字段与校验、模块工厂加载与槽位/语言注册；`test/host-static.test.mjs` 覆盖 7 条 Host 路由、工具、提示段注册与基础方法校验。
+`test/core.test.mjs` 覆盖任务校验、关键词穿透、公开互动确认、运行态门禁、截图复制归档、完成条件、工具调用和反黑案件生命周期/关联校验/持久化；`test/accounts-automations.test.mjs` 用假的 DSH 定时服务覆盖账号登记/校验/改名重置、造势计划 create/update/pause/remove、任务周期校验、文案按日期轮换、回滚、`occurrence_at` 绑定去重、跨时区/改时区不可绕过、周期外 occurrence 拒绝、旧 occurrence 拒绝、登录失效门禁和新增工具；`test/dsh-schedule-compat.test.mjs` 直接调用 DSH Schedule 校验器验证 `HH:mm:ss` 格式以及新生成的每日 RRULE 周期、中段起跑和跨夏令时触发时间；`test/client-static.test.mjs` 覆盖文案/图标键、主题 token 约束、编辑式视觉识别层（衬线字体、连体台账、票据流程卡、非阻塞入场动画）、移动端触控/安全区/输入缩放样式、目标驱动信息架构、反黑案件与导出 UI、文案轮换、证据按案件筛选、周期表单字段与校验、模块工厂加载与槽位/语言注册；`test/host-static.test.mjs` 覆盖 7 条 Host 路由、工具、提示段注册、可选 dshGo 注入探测与基础方法校验；`test/mobile.test.mjs` 覆盖 DSH Go 清单唯一 id/长度/预算、v2 原生视图绑定与 v1 摘要降级、中英数据模型/优先级/占位/摘要复制、原生动作校验与本地可逆操作、以及 `registerDshGo` 仅在桥接存在时注册面板/状态条。
 
 ## 安装（本地目录）
 

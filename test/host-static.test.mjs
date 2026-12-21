@@ -7,6 +7,7 @@ test('host apply registers seven auth-required routes, nine tools and a prompt s
   const tools = [];
   const sections = [];
   const disposers = [];
+  const injectCalls = [];
   const webCtx = {
     webServer: {
       register(route) {
@@ -46,6 +47,8 @@ test('host apply registers seven auth-required routes, nine tools and a prompt s
       return dispose;
     },
     inject(names, callback) {
+      injectCalls.push(names.slice());
+      if (names.length === 1 && names[0] === 'dshGo') return undefined;
       assert.deepEqual(names, ['webServer']);
       return callback(webCtx);
     },
@@ -66,6 +69,7 @@ test('host apply registers seven auth-required routes, nine tools and a prompt s
   assert.match(sections[0].text, /cua_run_code/);
   assert.match(sections[0].text, /weibo_job_update/);
   assert.match(sections[0].text, /不绕过/);
+  assert.ok(injectCalls.some((names) => names.length === 1 && names[0] === 'dshGo'));
   assert.ok(disposers.length >= routes.length);
 });
 

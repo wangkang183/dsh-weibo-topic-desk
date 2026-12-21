@@ -67,6 +67,20 @@ test('visual identity layer uses an editorial campaign ledger, not more identica
   assert.doesNotMatch(css, /wbd-panel-in \.28s ease-out both/);
 });
 
+test('mobile web-island ergonomics cover touch targets, safe areas and input zoom', () => {
+  const css = source.match(/const CSS = `([\s\S]*?)`;/)[1];
+  assert.match(css, /mobile & DSH Go web-island ergonomics/);
+  assert.match(css, /@media \(pointer: coarse\), \(max-width: 700px\) \{/);
+  assert.match(css, /\.wbd-btn \{ min-height: 44px; \}/);
+  assert.match(css, /\.wbd-btn\.is-sm \{ min-height: 44px; padding-left: 12px; padding-right: 12px; \}/);
+  assert.match(css, /\.wbd-iconbtn \{ width: 44px; height: 44px; flex-basis: 44px; \}/);
+  assert.match(css, /\.wbd-input, \.wbd-select \{ height: 46px; font-size: 16px; \}/);
+  assert.match(css, /\.wbd-textarea \{ min-height: 128px; font-size: 16px; \}/);
+  assert.match(css, /env\(safe-area-inset-bottom, 0px\)/);
+  assert.match(css, /max-height: calc\(100dvh - 24px\)/);
+  assert.match(css, /\.wbd-root \{ -webkit-text-size-adjust: 100%;/);
+});
+
 test('interactive confirmation resets on edits and submit validates a snapshot', () => {
   const start = source.indexOf('function InteractTab(props)');
   const end = source.indexOf('/* ---------------------------------------------------------- archive tab */');
