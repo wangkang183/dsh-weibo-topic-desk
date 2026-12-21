@@ -99,6 +99,19 @@ test('mobile WebView fallbacks keep evidence export and image preview in-page', 
   assert.match(css, /\.wbd-export-image-wrap \{/);
 });
 
+test('DSH Go phone evidence is rendered as a text capture and never faked as a local image', () => {
+  assert.match(source, /item\.kind === 'phone-screen' \? 'archive_open_phone_hint' : 'archive_open_hint'/);
+  assert.match(source, /className: 'wbd-ev-thumb is-note'/);
+  assert.match(source, /archive_phone_storage_note/);
+  assert.match(source, /const linkedShots = linkedEvidence\.filter\(\(entry\) => entry\.archiveUrl\)/);
+  assert.match(source, /linkedEvidence\.some\(\(entry\) => entry\.kind === 'phone-screen'\)/);
+  assert.match(source, /evidence\.kind === 'phone-screen'/);
+  assert.match(source, /手机屏幕截图：本体保留在 DSH Go 对话的工具结果中/);
+  const css = source.match(/const CSS = `([\s\S]*?)`;/)[1];
+  assert.match(css, /\.wbd-ev-thumb\.is-note \{/);
+  assert.match(css, /\.wbd-modal-note \{/);
+});
+
 test('interactive confirmation resets on edits and submit validates a snapshot', () => {
   const start = source.indexOf('function InteractTab(props)');
   const end = source.indexOf('/* ---------------------------------------------------------- archive tab */');

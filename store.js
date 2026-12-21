@@ -266,9 +266,9 @@ function archiveUrlFor(id) {
   return `/weibo-desk/file?evidenceId=${encodeURIComponent(id)}`;
 }
 
-function withArchiveUrl(evidence) {
-  return evidence ? { ...evidence, archiveUrl: archiveUrlFor(evidence.id) } : evidence;
-}
+  function withArchiveUrl(evidence) {
+    return evidence ? { ...evidence, archiveUrl: evidence.kind === 'phone-screen' ? '' : archiveUrlFor(evidence.id) } : evidence;
+  }
 
 function previewLine(text, max = 72) {
   const single = clean(text).replace(/\s+/g, ' ');
@@ -403,39 +403,65 @@ export function buildPrompt(job) {
     lines.push(`目标账号：${nickname}（accountId=${accountId}）`);
     lines.push('');
     lines.push('【开始前】');
-    lines.push(`1. 先加载 computer-use 技能；调用 weibo_jobs({ jobId: "${job.id}" }) 读取任务。只有任务为 queued 时，才调用 weibo_job_update({ jobId: "${job.id}", status: "running", stage: "已接单，准备切换账号" }) 开始执行。若任务已经是 running（且不是你在本轮刚启动的）或处于任何终态，说明这是重复投递的旧指令：不要再次操作，简短说明当前状态后结束。`);
-    lines.push('2. 只使用 DSH 内置 computer use（cua_run_code）操作桌面 Chrome/Edge 的可见页面；不要直接访问微博 API、用 HTTP 抓取、执行页面脚本或绕过界面。用自己新开的窗口/标签页，不操作用户原有窗口；需要应用或系统输入授权时按技能规则等待用户处理。');
-    lines.push('3. 这是账号校验任务：只切换/核对账号，不发文、不点赞、不评论、不关注。打开微博首页（weibo.com）；如果跳到登录页、出现扫码/验证码或要求验证，立即调用 weibo_account_report({ accountId: "' + accountId + '", status: "expired", error: "需要重新登录微博" })，归档一张可安全截取的整体页面截图（不要截取密码、验证码输入框），然后按阻塞规则把任务置为 blocked。');
-    lines.push(`4. 在当前账号头像/账号菜单中寻找「切换账号」入口；点开后查看已登录账号列表，找到昵称与「${nickname}」完全一致的账号并点击切换，等待页面切换完成，再通过当前账号菜单或个人主页核实昵称完全一致。若当前已经是该账号也要核实昵称。若列表里没有这个昵称（或找不到切换入口）：调用 weibo_account_report({ accountId: "${accountId}", status: "pending", error: "微博切换账号列表中未找到昵称「${nickname}」，请先在浏览器中自行登录并添加该账号" })，归档当前账号菜单/页面的安全截图，然后标记任务 blocked。不要替用户登录、添加账号、输入密码或验证码，也不要切换到其他昵称。`);
-    lines.push(`5. 确认目标账号就绪后，调用 weibo_account_report({ accountId: "${accountId}", status: "ready" })。用 cua_run_code 截取当前账号已切换成功的安全画面（账号菜单/个人主页昵称区域），调用 weibo_evidence_archive({ jobId: "${job.id}", filePath: shot.path, title: "账号校验：${nickname}", purpose: "context", excerpt: "当前账号：${nickname}" }) 归档；不要截取手机号、密码等敏感信息。`);
+    lines.push(`1. 先确认当前可用的操作工具（见第 2 步）；调用 weibo_jobs({ jobId: "${job.id}" }) 读取任务。只有任务为 queued 时，才调用 weibo_job_update({ jobId: "${job.id}", status: "running", stage: "已接单，准备切换账号" }) 开始执行。若任务已经是 running（且不是你在本轮刚启动的）或处于任何终态，说明这是重复投递的旧指令：不要再次操作，简短说明当前状态后结束。`);
+    lines.push('2. 先看当前可用工具：① 有 DSH 内置 computer use（cua_run_code）→ 走【桌面流程】：加载 computer-use 技能，只用 cua_run_code 操作桌面 Chrome/Edge 的可见页面，用自己新开的窗口/标签页，不操作用户原有窗口，需要授权时按技能规则等待用户处理；② 没有 cua_run_code、但有 DSH Go 手机操控工具（通常是 mcp__phone__apps / open / screen / tap / type / scroll / key / collect / handoff，名称以当前工具列表为准）→ 走【手机流程】：按本文末尾【手机操控流程】只用手机操控工具操作手机上可见的微博 App 或手机浏览器；③ 两者都不可用 → 直接按阻塞规则停下并说明。无论哪种方式，都不要直接访问微博 API、用 HTTP 抓取、执行页面脚本或绕过界面。');
+    lines.push('3. 这是账号校验任务：只切换/核对账号，不发文、不点赞、不评论、不关注。桌面流程打开微博首页（weibo.com）；手机流程打开微博 App 或手机浏览器并进入当前账号/「我」页面。如果登录失效、出现扫码/验证码或要求验证，立即调用 weibo_account_report({ accountId: "' + accountId + '", status: "expired", error: "需要重新登录微博" })，按第 5 步归档一张可安全截取的整体页面取证（不要截取密码、验证码输入框），然后按阻塞规则把任务置为 blocked。');
+    lines.push(`4. 在当前账号头像/账号菜单中寻找「切换账号」入口（手机流程使用微博 App 的账号切换/设置入口或浏览器的账号选择入口，以页面实际可见入口为准）；点开后查看已登录账号列表，找到昵称与「${nickname}」完全一致的账号并点击切换，等待切换完成，再通过当前账号菜单或个人主页核实昵称完全一致。若当前已经是该账号也要核实昵称。若列表里没有这个昵称（或找不到切换入口）：调用 weibo_account_report({ accountId: "${accountId}", status: "pending", error: "微博切换账号列表中未找到昵称「${nickname}」，请先在浏览器或微博 App 中自行登录并添加该账号" })，按第 5 步归档当前账号菜单/页面的安全取证，然后标记任务 blocked。不要替用户登录、添加账号、输入密码或验证码，也不要切换到其他昵称。`);
+    lines.push(`5. 确认目标账号就绪后，调用 weibo_account_report({ accountId: "${accountId}", status: "ready" })。桌面流程用 cua_run_code 截取当前账号已切换成功的安全画面（账号菜单/个人主页昵称区域），以 filePath: shot.path 调用 weibo_evidence_archive；手机流程先调用手机屏幕工具（请求 image:true 截图），再调用 weibo_evidence_archive({ jobId: "${job.id}", phoneScreen: "当前屏幕摘要/观察号", title: "账号校验：${nickname}", purpose: "context", excerpt: "当前账号：${nickname}", note: "DSH Go 手机屏幕截图保留在本次对话工具结果中，未复制到本地归档" })。不要截取手机号、密码等敏感信息。`);
     lines.push(`6. 完成后调用 weibo_job_update({ jobId: "${job.id}", status: "done", stage: "已完成", summary: "已切换到账号「${nickname}」并核实当前昵称；未改动昵称，未添加或登录账号" })。不要勾选或修改任何其他账号状态。`);
     lines.push('7. 回写完成后用简短中文汇报：是否切换并核实成功、归档数量、任何需要用户处理的卡点。');
+    lines.push('');
+    lines.push('【手机操控流程｜仅走手机流程时使用】');
+    lines.push('1) 只使用当前工具列表里可见的手机操控工具（常见名 mcp__phone__apps / open / screen / tap / type / scroll / key / collect / run / handoff，具体以当前工具列表为准）；按 DSH Go 原生提示完成手机操控授权和当前 App 的首次确认，不绕过、不代答确认。');
+    lines.push('2) 先打开微博 App 或手机浏览器，读取当前页面；需要留证时调用屏幕工具并请求 image:true；用页面可见的账号菜单/设置入口切换账号并核实昵称完全一致。');
+    lines.push('3) 找不到目标昵称/入口或需要密码、验证码、短信验证时，按上面第 4 条和阻塞规则停下，不登录、不添加账号、不改用其他账号，也不输入密码或验证码。');
+    lines.push('4) 手机模式没有本地截图文件时，必须用 weibo_evidence_archive 的 phoneScreen 参数记录手机取证；截图本体保留在本次对话工具结果中，不伪称已复制到本地归档。');
     return lines.join('\n');
   }
   if (job.automationId) lines.push(`来源：每日定时自动化 ${job.automationId}（occurrence_at ${job.occurrenceAt || '未知'}）；同一个 occurrence 只允许这一条任务，若任务已存在请按重复投递处理。`);
   lines.push(`超话名称：${job.topicName || '未填写（以链接为准）'}`);
   lines.push(`超话链接：${job.topicUrl || '未提供（请先在微博内搜索并进入名称一致的超话主页）'}`);
-  lines.push(`执行账号：${job.accountNickname ? `${job.accountNickname}（accountId=${job.accountId}，需要切换并核实）` : '未指定（沿用浏览器当前登录账号，不切换）'}`);
+  lines.push(`执行账号：${job.accountNickname ? `${job.accountNickname}（accountId=${job.accountId}，需要切换并核实）` : '未指定（沿用当前登录账号，不切换）'}`);
   if (PUBLIC_JOB_TYPES.includes(job.type)) lines.push(`用户已明确确认本次公开操作：${job.confirmed ? '是（仅限本条指定内容和目标，只执行一次）' : '否'}`);
   lines.push('');
   lines.push('【开始前】');
-  lines.push(`1. 先加载 computer-use 技能；调用 weibo_jobs({ jobId: "${job.id}" }) 读取任务。只有任务为 queued 时，才调用 weibo_job_update({ jobId: "${job.id}", status: "running", stage: "已接单，准备浏览器" }) 开始执行。若任务已经是 running（且不是你在本轮刚启动的）或处于任何终态，说明这是重复投递的旧指令：不要再次操作页面或重复互动，简短说明当前状态后结束。执行中可用 stage 更新当前阶段。`);
-  lines.push('2. 只使用 DSH 内置 computer use（cua_run_code）操作桌面 Chrome/Edge 的可见页面；不要直接访问微博 API、用 HTTP 抓取或提交、执行页面脚本或绕过界面。按 computer-use 技能选择窗口：用自己新开的窗口/标签页，不操作用户原有窗口；需要应用或系统输入授权时按技能规则等待用户处理。');
+  lines.push(`1. 先确认当前可用的操作工具（见第 2 步）；调用 weibo_jobs({ jobId: "${job.id}" }) 读取任务。只有任务为 queued 时，才调用 weibo_job_update({ jobId: "${job.id}", status: "running", stage: "已接单，准备执行" }) 开始执行。若任务已经是 running（且不是你在本轮刚启动的）或处于任何终态，说明这是重复投递的旧指令：不要再次操作页面或重复互动，简短说明当前状态后结束。执行中可用 stage 更新当前阶段。`);
+  lines.push('2. 先看当前可用工具：① 有 DSH 内置 computer use（cua_run_code）→ 走【桌面流程】：加载 computer-use 技能，只用 cua_run_code 操作桌面 Chrome/Edge 的可见页面，用自己新开的窗口/标签页，不操作用户原有窗口，需要授权时按技能规则等待用户处理；② 没有 cua_run_code、但有 DSH Go 手机操控工具（通常是 mcp__phone__apps / open / screen / tap / type / scroll / key / collect / handoff，名称以当前工具列表为准）→ 走【手机流程】：按本文末尾【手机操控流程】只用手机操控工具操作手机上可见的微博 App 或手机浏览器；③ 两者都不可用 → 直接按阻塞规则停下并说明。无论哪种方式，都不要直接访问微博 API、用 HTTP 抓取或提交、执行页面脚本或绕过界面。后文出现的 cua_run_code、computer-use 技能、桌面窗口/标签页、shot.path 只属于桌面流程；若走手机流程，全部按末尾手机流程执行。');
   if (job.accountId) {
     lines.push(`3. 执行账号：先处理账号切换。在微博页面通过当前账号头像/账号菜单里的「切换账号」入口，选择昵称与「${job.accountNickname}」完全一致的账号（accountId=${job.accountId}），等待切换后核对当前账号昵称确实一致；若当前已经是该账号也要核实。切换成功后调用 weibo_account_report({ accountId: "${job.accountId}", status: "ready" })。如果切换列表里没有该昵称、当前跳到登录页或出现验证/风控，调用 weibo_account_report({ accountId: "${job.accountId}", status: "pending" 或 "expired", error: "具体原因" }) 并按下方阻塞规则停下；不得输入或询问密码、验证码，不得改用其他账号。不要操作用户原有窗口。`);
   } else {
-    lines.push('3. 本任务未指定执行账号：沿用浏览器当前登录账号，不要切换账号；若当前未登录或跳到登录页，按下方阻塞规则处理。');
+    lines.push('3. 本任务未指定执行账号：沿用浏览器或手机当前登录账号，不要切换账号；若当前未登录或跳到登录页，按下方阻塞规则处理。');
   }
-  lines.push('4. 若提供了超话链接，直接打开该链接；若只有名称，在微博站内搜索并进入名称一致的超话主页，把最终网址用 weibo_job_update({ jobId, topicUrl: "..." }) 回写。若链接是普通话题而非超话、名称对不上或找不到该超话，按下方阻塞规则处理。');
+  lines.push('4. 若提供了超话链接：桌面流程直接打开该链接；手机流程可在手机浏览器打开链接，或打开微博 App 后在站内搜索并进入名称一致的超话主页。若只有名称，在微博站内搜索并进入名称一致的超话主页。若页面能看到最终网址，用 weibo_job_update({ jobId, topicUrl: "..." }) 回写（手机页面看不到网址时可留空）。若链接是普通话题而非超话、名称对不上或找不到该超话，按下方阻塞规则处理。');
   lines.push('');
   lines.push(scopeTaskText(job));
   lines.push('');
   lines.push('【截图、记录与收尾｜每一步都要回写】');
-  lines.push('5. 截图归档（仅任务 running 时可用）：在 cua_run_code 里用 `const shot = await win.getScreenshot(); inspect(shot);` 截图，然后调用 `weibo_evidence_archive({ jobId, filePath: shot.path, title: "画面说明（含作者/关键词/情感依据或互动结果）", url: "当前页面链接（可选）", excerpt: "画面里能核对的关键文字（可选）", purpose: "context | hit | result | blocked", contentId: "关联记录ID（按上文要求传）" })`。purpose 含义：context=浏览/上下文/零命中页面；hit=穿透命中（命中评论或评论者主页发言，必须传 contentId=对应命中记录的 record.id）；result=发帖/点赞/评论的最终核实画面（发微博/评论必须传 contentId=核实记录的 record.id；点赞无需 contentId）；blocked=卡点页面。工具会把截图复制进工作台归档；仅把路径写在总结里不算归档。只归档本任务相关画面。若 win.getScreenshot() 反复返回 WINDOW_CHANGED，先重新获取窗口再试；仍失败时，可在 cua_run_code 中通过浏览器可见界面使用浏览器自带的截图功能（例如 Chrome/Edge 打开 DevTools 后从命令菜单执行 Capture screenshot）生成 PNG，再把这个真实 PNG 文件路径作为 filePath 传给 weibo_evidence_archive。不得用页面脚本、CDP、HTTP 抓取或系统级截屏替代。');
-  lines.push('6. 内容记录：用 `weibo_content_record` 写入；只记录当前屏幕真实可见的作者、正文、时间和数字，看不到就留空，不推测、不编造链接。写入后记下返回的 record.id，供截图归档的 contentId 关联。穿透任务要按上文区分命中评论（kind="comment"）和评论者主页命中发言（kind="profile_post"），保留原文以便核对关键词或情感依据。');
-  lines.push('7. 遇到以下任一情况立刻停下：登录页/登录弹窗、扫码或验证码、滑块/安全验证、账号异常、访问频繁或风控、无权限、目标内容被删/找不到、页面长时间无法加载、无法确认账号/目标/超话。若当前页面可安全截图，先归档一张说明卡点的画面（purpose: "blocked"，不要截取密码等敏感输入框），再调用 weibo_job_update({ jobId, status: "blocked", stage: "具体阶段", error: "具体卡点与已做到哪一步" })；不要输入或询问密码/验证码，不要绕过、不要换号、不要重复提交。已有记录和截图保留。');
+  lines.push('5. 证据归档（仅任务 running 时可用）：桌面流程：在 cua_run_code 里用 `const shot = await win.getScreenshot(); inspect(shot);` 截图，然后调用 `weibo_evidence_archive({ jobId, filePath: shot.path, title: "画面说明（含作者/关键词/情感依据或互动结果）", url: "当前页面链接（可选）", excerpt: "画面里能核对的关键文字（可选）", purpose: "context | hit | result | blocked", contentId: "关联记录ID（按上文要求传）" })`。若 win.getScreenshot() 反复返回 WINDOW_CHANGED，先重新获取窗口再试；仍失败时可在 cua_run_code 中通过浏览器可见界面使用浏览器自带截图功能（例如 DevTools 的 Capture screenshot）生成真实 PNG 再传 filePath；不得用页面脚本、CDP、HTTP 抓取或系统级截屏替代。手机流程：在关键步骤调用手机屏幕工具请求 image:true，然后用 `weibo_evidence_archive({ jobId, phoneScreen: "当前屏幕摘要/观察号", title: "画面说明", excerpt: "画面关键文字（可选）", url: "页面可见链接（看不到可留空）", purpose, contentId, note: "DSH Go 手机屏幕截图保留在本次对话工具结果中，未复制到本地归档" })`；截图本体留在对话中，不伪称本地文件；只有拿到 DSH 可读的本地图片文件时才用 filePath。purpose 含义：context=浏览/上下文/零命中页面；hit=穿透命中（命中评论或评论者主页发言，必须传 contentId=对应命中记录的 record.id）；result=发帖/点赞/评论的最终核实画面（发微博/评论必须传 contentId=核实记录的 record.id；点赞无需 contentId）；blocked=卡点页面。仅把路径写在总结里不算归档；只归档本任务相关画面。');
+  lines.push('6. 内容记录：用 `weibo_content_record` 写入；只记录当前屏幕真实可见的作者、正文、时间和数字，看不到就留空，不推测、不编造链接。手机流程记录时传 `phone: true`；此时 url、parentPostUrl、authorProfileUrl 在页面看不到时可留空，其余命中校验不变，profile_post 仍必须传 sourceCommentId=触发进入该主页的命中评论 record.id。写入后记下返回的 record.id，供证据归档的 contentId 关联。穿透任务要按上文区分命中评论（kind="comment"）和评论者主页命中发言（kind="profile_post"），保留原文以便核对关键词或情感依据。');
+  lines.push('7. 遇到以下任一情况立刻停下：登录页/登录弹窗、扫码或验证码、滑块/安全验证、账号异常、访问频繁或风控、无权限、目标内容被删/找不到、页面长时间无法加载、无法确认账号/目标/超话。若当前页面可安全留证，先按第 5 步归档一张说明卡点的证据（purpose: "blocked"，不要截取密码等敏感输入框；手机流程用 phoneScreen），再调用 weibo_job_update({ jobId, status: "blocked", stage: "具体阶段", error: "具体卡点与已做到哪一步" })；不要输入或询问密码/验证码，不要绕过、不要换号、不要重复提交。已有记录和证据保留。');
   lines.push('8. 全部完成并核实后调用 `weibo_job_update({ jobId, status: "done", stage: "已完成", summary: "已验证的结果：记录了多少命中评论、进入了多少个作者主页、多少条主页发言命中/互动后的页面状态", verified: true（仅发微博/点赞/评论任务） })`。完成前工作台会检查：所有任务至少 1 条截图归档；发微博/点赞/评论必须有 purpose="result" 的截图且当次传 `verified: true`；发微博、评论还必须先用 weibo_content_record 记录核实结果，且 result 截图传 contentId=该记录 ID；穿透任务每条命中评论和每条主页命中发言都必须有 purpose="hit" 且 contentId=记录 ID 的截图，0 命中评论时至少一条 purpose="context" 的截图。检查不通过时按报错补齐，不要绕过。');
   lines.push('9. 回写完成后，用简短中文向用户汇报：是否完成、核实看到的结果、归档数量、任何阻塞或未验证之处。');
+  lines.push('');
+  lines.push('【手机操控流程｜DSH Go 手机本机引擎；仅当没有 cua_run_code 而当前工具有手机操控工具时使用】');
+  lines.push('0) 本段替代桌面流程中的 cua_run_code / computer-use 技能 / 桌面窗口 / shot.path。只看当前工具列表里实际出现的手机操控工具（常见名 mcp__phone__apps / open / screen / tap / type / scroll / key / collect / run / tap_xy / handoff，名字以当前工具列表为准）；只用它们操作手机屏幕上可见的微博 App 或手机浏览器，不假装已用桌面工具操作。');
+  lines.push('1) 授权与安全：开始前按 DSH Go 原生提示完成手机操控授权和当前 App 的首次确认；密码、验证码、支付、系统授权或需要用户接管时，使用 handoff 或停下按阻塞规则处理，不输入、不揣测、不绕过；结果不明的点按/输入/提交不要重试，先重新读屏确认状态。');
+  lines.push('2) 账号：手机流程默认沿用手机上当前登录的微博账号；任务指定 accountId 时，先在微博 App「我」/账号切换入口或手机浏览器里切到昵称完全一致的账号并核实当前昵称。找不到昵称/需要重新登录时按上文规则回写 pending/expired 并标记 blocked；不得输入或询问密码、验证码，不得改用其他账号。');
+  lines.push('3) 操作：先用 apps/open 打开微博 App 或手机浏览器，再用 screen 读取当前屏幕；需要证据时请求 image:true；用 tap/type/scroll/key/collect/tap_xy 等按屏幕实际元素操作。每次关键动作后重新读屏核实，只操作本任务相关页面，不进入通讯录、相册、支付等无关 App；不绕过 DSH Go 的原生确认、敏感按钮确认和用户接管。');
+  lines.push('4) 记录：weibo_content_record 加 `phone: true`；屏幕看不到 URL 时 url、parentPostUrl、authorProfileUrl 可以留空，但作者、正文、发布时间、互动数字、命中关键词/情感与 matchReason 必须来自当前屏幕真实可见内容，不得编造。profile_post 仍必须传 sourceCommentId=触发进入该主页的命中评论 record.id。');
+  lines.push('5) 证据：DSH Go 手机屏幕截图出现在本次对话的工具结果中，工作台读不到 App 内部截图文件。关键步骤先调用屏幕工具请求 image:true，再调用 `weibo_evidence_archive({ jobId, phoneScreen: "屏幕摘要/观察号", title, excerpt, purpose, contentId, note: "DSH Go 手机屏幕截图保留在本次对话工具结果中，未复制到本地归档" })` 记录手机取证；截图本体保留在对话中，不伪称本地归档；只有拿到 DSH 可读的本地图片文件时才用 filePath。');
+  if (job.type === 'browse') {
+    lines.push('6) 浏览手机流程：在微博 App 或手机浏览器搜索/进入名称一致的超话，按 screen/scroll/collect 阅读，最多查看 maxPosts 条可见博文并记录为 post（phone:true），只读不点赞、不评论、不关注、不转发；至少用一条 purpose="context" 的手机证据（请求 image:true）记录已查看页面，信息不足或加载失败按第 7 步 blocked。');
+  } else if (job.type === 'penetrate') {
+    lines.push('6) 穿透手机流程：进入目标博文评论区逐条读屏幕；只用评论正文判断关键词或任务配置的情感倾向，命中才记录 kind="comment"、phone:true（authorProfileUrl 可空），并保留命中原文与 matchReason。点该命中评论的作者头像/昵称进入主页（同一作者只进一次、最多 maxProfiles 个），只把主页中本身符合关键词或情感倾向的发言记录为 kind="profile_post"、phone:true 并传 sourceCommentId。每条命中评论和主页命中发言都要有 purpose="hit"、contentId=记录 ID 的 phoneScreen 证据；0 命中时至少一条 purpose="context" 证据。不要为了凑命中或补链接而猜测、跳进无关页面。');
+  } else if (job.type === 'publish') {
+    lines.push('6) 发微博手机流程：进入名称一致的超话，用发布入口逐字输入用户确认的正文（最多 2000 字，逐字不改写），提交一次；DSH Go 要求用户确认时由用户确认，不绕过。发布后在超话列表/个人主页看到该博文，才记录 kind="post"、phone:true，并用 purpose="result"、contentId=记录 ID 的 phoneScreen 证据归档成功画面，done 传 verified:true。未看到成功结果或提交结果不明时不要重复提交，先读屏核实。');
+  } else if (job.type === 'like') {
+    lines.push('6) 点赞手机流程：打开同一条目标博文（可按作者/预期内容片段核对，无法确认目标就 blocked），若已显示已赞则不要重复点击，直接读屏留证；否则只点一次赞，看到已赞状态后记录 result 手机证据（请求 image:true），done 传 verified:true。不要顺手关注、评论或转发。');
+  } else if (job.type === 'comment') {
+    lines.push('6) 评论手机流程：打开同一条目标博文，在评论输入框逐字输入用户确认的正文（最多 500 字，逐字不改写），提交一次；DSH Go 要求用户确认时由用户确认，不绕过。看到自己的评论出现在该博文评论区后，记录 kind="comment"、phone:true，并用 purpose="result"、contentId=记录 ID 的 phoneScreen 证据归档成功画面，done 传 verified:true。未看到成功或结果不明时不要重复提交。');
+  }
+  lines.push('7) 手机流程收尾同样执行完成门禁：所有任务至少一条证据（filePath 或 phoneScreen 均可）；发微博/评论的 result 证据要 contentId 指向核实记录；点赞要有 result 证据；穿透每条命中都要 hit+contentId，0 命中要 context；发微博/点赞/评论 done 时必须当次传 verified:true。手机屏幕无法确认结果时按阻塞/失败规则处理，不能因使用手机而放宽核实。');
   return lines.join('\n');
 }
 
@@ -531,7 +557,7 @@ export function buildAutomationSchedulePrompt(automation) {
     '',
     '消息开头的 [SCHEDULE REMINDER] 中带有本次投递的 occurrence_at（固定 UTC 时间）。',
     `请只调用一次 weibo_automation_run({ automationId: "${automation.id}", occurrenceAt: "<原样复制 occurrence_at 的值>" })，按它返回的结果处理：`,
-    '- outcome="created" 且带 prompt：立即按该 prompt 完整执行这一次任务（先加载 computer-use 技能，只使用 cua_run_code 操作可见页面，并按要求用 weibo_* 工具回写）。完成后向用户简要汇报实际结果、截图归档或阻塞原因。',
+    '- outcome="created" 且带 prompt：立即按该 prompt 完整执行这一次任务（先看当前可用工具：桌面有 cua_run_code 时按桌面流程；DSH Go 手机有手机操控工具时按手机流程；按提示用 weibo_* 工具回写）。完成后向用户简要汇报实际结果、截图/手机取证归档或阻塞原因。',
     '- outcome="duplicate"：说明这次调度已经为该自动化创建过任务，不要再操作页面或重复互动，只简短汇报已有任务的状态，然后结束。',
     '- 如果工具报错（例如账号未就绪、自动化已暂停、这次投递不在任务周期内）：简短说明原因，不要修改自动化配置，也不要绕过 weibo_automation_run 直接发帖、点赞或评论。',
     '不要遗漏或改写 occurrenceAt，不要创建额外自动化，不要改写已保存的正文/评论内容，不要用其他账号执行。',
@@ -655,7 +681,7 @@ export function createWeiboStore(options = {}) {
       stats,
       archiveDir: dataDir,
       dataFile,
-      browserTool: 'cua_run_code',
+      browserTool: 'cua_run_code / mcp__phone__*',
       updatedAt: nowIso(),
     };
   }
@@ -975,6 +1001,7 @@ export function createWeiboStore(options = {}) {
 
     const text = textField(input.text, '正文', { required: true, max: 5000 });
     const author = textField(input.author, '作者', { max: 100 }) || '未知作者';
+    const phoneCapture = input.phone === true || input.captureMode === 'phone';
     const url = weiboUrlField(input.url, '内容链接');
     const publishedAt = textField(input.publishedAt, '发布时间', { max: 100 });
     const stats = textField(input.stats, '互动数据', { max: 200 });
@@ -986,7 +1013,7 @@ export function createWeiboStore(options = {}) {
     let matchReason = '';
     let sourceCommentId = '';
     if (job.type === 'penetrate') {
-      if (kind === 'comment' && !authorProfileUrl) {
+      if (!phoneCapture && kind === 'comment' && !authorProfileUrl) {
         throw new Error('命中评论必须传 authorProfileUrl=评论者主页链接，才能继续进入该作者主页');
       }
       matchedKeywords = matchesFor(text, job.keywords || []);
@@ -1013,7 +1040,7 @@ export function createWeiboStore(options = {}) {
         throw new Error('用情感倾向命中时必须传 matchReason，引用或概括原文中体现该倾向的句子');
       }
       if (kind === 'profile_post') {
-        if (!authorProfileUrl) throw new Error('主页发言必须传 authorProfileUrl=评论者主页链接');
+        if (!phoneCapture && !authorProfileUrl) throw new Error('主页发言必须传 authorProfileUrl=评论者主页链接');
         sourceCommentId = clean(input.sourceCommentId);
         if (!sourceCommentId) throw new Error('主页发言必须传 sourceCommentId=触发进入该主页的命中评论 record.id');
         const sourceComment = state.comments.find((item) => item.id === sourceCommentId && item.jobId === job.id);
@@ -1067,6 +1094,7 @@ export function createWeiboStore(options = {}) {
       matchReason,
       evidenceIds: [],
       createdAt: at,
+      ...(phoneCapture ? { phone: true } : {}),
     };
     if (isPostBucket) state.posts.unshift(record);
     else state.comments.unshift(record);
@@ -1083,30 +1111,38 @@ export function createWeiboStore(options = {}) {
     const job = requireJob(state, input.jobId);
     if (job.status !== 'running') throw new Error('只有在任务处于 running 时才能归档截图；请先调用 weibo_job_update 开始任务');
     const filePath = clean(input.filePath || input.path);
-    if (!filePath) throw new Error('缺少截图文件路径 filePath（请传 cua_run_code 中 shot.path）');
-    if (!isAbsolute(filePath)) throw new Error('filePath 必须是 cua_run_code 截图返回的绝对路径（shot.path）');
-    if (!existsSync(filePath)) throw new Error(`截图文件不存在：${filePath}`);
-    let info;
-    try {
-      info = statSync(filePath);
-    } catch (error) {
-      throw new Error(`无法读取截图文件：${error.message}`);
+    const phoneScreen = textField(input.phoneScreen || input.phoneObservation, '手机屏幕取证', { max: 1200 });
+    const phoneEvidence = !filePath;
+    if (!filePath && !phoneScreen) {
+      throw new Error('缺少截图文件路径 filePath 或手机屏幕取证 phoneScreen（桌面传 cua_run_code 的 shot.path；DSH Go 手机模式传屏幕工具返回的摘要/观察号）');
     }
-    if (!info.isFile()) throw new Error('filePath 不是文件');
-    if (info.size <= 0) throw new Error('截图文件为空');
-    if (info.size > MAX_EVIDENCE_BYTES) throw new Error('截图文件超过 25 MB 上限');
-    let buffer;
-    try {
-      buffer = readFileSync(filePath);
-    } catch (error) {
-      throw new Error(`无法读取截图文件：${error.message}`);
+    let buffer = null;
+    let ext = '';
+    if (!phoneEvidence) {
+      if (!isAbsolute(filePath)) throw new Error('filePath 必须是 cua_run_code 截图返回的绝对路径（shot.path）');
+      if (!existsSync(filePath)) throw new Error(`截图文件不存在：${filePath}`);
+      let info;
+      try {
+        info = statSync(filePath);
+      } catch (error) {
+        throw new Error(`无法读取截图文件：${error.message}`);
+      }
+      if (!info.isFile()) throw new Error('filePath 不是文件');
+      if (info.size <= 0) throw new Error('截图文件为空');
+      if (info.size > MAX_EVIDENCE_BYTES) throw new Error('截图文件超过 25 MB 上限');
+      try {
+        buffer = readFileSync(filePath);
+      } catch (error) {
+        throw new Error(`无法读取截图文件：${error.message}`);
+      }
+      const detected = detectImageExtension(buffer);
+      if (!detected) throw new Error('截图必须是完整、未截断的 PNG、JPEG 或 WebP 图片');
+      ext = detected;
     }
-    const ext = detectImageExtension(buffer);
-    if (!ext) throw new Error('截图必须是完整、未截断的 PNG、JPEG 或 WebP 图片');
 
-    const title = textField(input.title, '截图标题', { max: 160 }) || '执行截图';
+    const title = textField(input.title, '截图标题', { max: 160 }) || (phoneEvidence ? '手机屏幕取证' : '执行截图');
     const url = weiboUrlField(input.url, '页面链接');
-    const excerpt = textField(input.excerpt, '画面摘录', { max: 1200 });
+    const excerpt = textField(input.excerpt, '画面摘录', { max: 1200 }) || (phoneEvidence ? phoneScreen : '');
     const note = textField(input.note, '备注', { max: 500 });
 
     const contentId = clean(input.contentId || input.recordId);
@@ -1143,32 +1179,58 @@ export function createWeiboStore(options = {}) {
     }
 
     const id = newId(state, 'EV');
-    const destDir = join(evidenceDir, job.id);
-    mkdirSync(destDir, { recursive: true });
-    const storedPath = join(destDir, `${id}.${ext}`);
-    writeFileSync(storedPath, buffer);
     const at = nowIso();
-    const evidence = {
-      id,
-      kind: 'screenshot',
-      jobId: job.id,
-      jobType: job.type,
-      topicId: job.topicId,
-      topicName: job.topicName,
-      title,
-      url,
-      excerpt,
-      note,
-      purpose,
-      contentId: linked ? linked.id : '',
-      contentKind: linked ? linked.kind : '',
-      originalPath: filePath,
-      storedPath,
-      mime: IMAGE_MIMES[ext],
-      bytes: buffer.length,
-      capturedAt: at,
-      createdAt: at,
-    };
+    let evidence;
+    if (phoneEvidence) {
+      evidence = {
+        id,
+        kind: 'phone-screen',
+        jobId: job.id,
+        jobType: job.type,
+        topicId: job.topicId,
+        topicName: job.topicName,
+        title,
+        url,
+        excerpt,
+        note,
+        purpose,
+        contentId: linked ? linked.id : '',
+        contentKind: linked ? linked.kind : '',
+        originalPath: '',
+        storedPath: '',
+        mime: 'text/plain',
+        bytes: Buffer.byteLength(phoneScreen, 'utf8'),
+        phoneScreen,
+        capturedAt: at,
+        createdAt: at,
+      };
+    } else {
+      const destDir = join(evidenceDir, job.id);
+      mkdirSync(destDir, { recursive: true });
+      const storedPath = join(destDir, `${id}.${ext}`);
+      writeFileSync(storedPath, buffer);
+      evidence = {
+        id,
+        kind: 'screenshot',
+        jobId: job.id,
+        jobType: job.type,
+        topicId: job.topicId,
+        topicName: job.topicName,
+        title,
+        url,
+        excerpt,
+        note,
+        purpose,
+        contentId: linked ? linked.id : '',
+        contentKind: linked ? linked.kind : '',
+        originalPath: filePath,
+        storedPath,
+        mime: IMAGE_MIMES[ext],
+        bytes: buffer.length,
+        capturedAt: at,
+        createdAt: at,
+      };
+    }
     state.evidence.unshift(evidence);
     if (linked) {
       if (!Array.isArray(linked.evidenceIds)) linked.evidenceIds = [];
@@ -1176,14 +1238,22 @@ export function createWeiboStore(options = {}) {
     }
     job.updatedAt = at;
     const evidenceCount = countsFor(state, job.id).evidence;
-    logJob(job, `[截图归档·${EVIDENCE_PURPOSE_LABEL[purpose]}] ${previewLine(title, 90)}（本任务累计 ${evidenceCount} 张）`, at);
-    pushActivity(state, { kind: 'evidence', jobId: job.id, text: `归档截图（${EVIDENCE_PURPOSE_LABEL[purpose]}）：${previewLine(title, 60)}` });
+    const countUnit = phoneEvidence ? '条' : '张';
+    const label = phoneEvidence ? '手机取证' : '截图归档';
+    logJob(job, `[${label}·${EVIDENCE_PURPOSE_LABEL[purpose]}] ${previewLine(title, 90)}（本任务累计 ${evidenceCount} ${countUnit}）`, at);
+    pushActivity(state, { kind: 'evidence', jobId: job.id, text: `${phoneEvidence ? '记录手机取证' : '归档截图'}（${EVIDENCE_PURPOSE_LABEL[purpose]}）：${previewLine(title, 60)}` });
     saveState(state);
-    return {
-      evidence: withArchiveUrl(evidence),
-      archiveUrl: archiveUrlFor(id),
-      message: `截图已复制进工作台归档库（${EVIDENCE_PURPOSE_LABEL[purpose]}）；请继续记录内容或完成任务。`,
-    };
+    return phoneEvidence
+      ? {
+          evidence: withArchiveUrl(evidence),
+          archiveUrl: '',
+          message: `已记录手机屏幕取证（${EVIDENCE_PURPOSE_LABEL[purpose]}）；截图本体保留在 DSH Go 对话中，本地保存屏幕摘要；请继续记录内容或完成任务。`,
+        }
+      : {
+          evidence: withArchiveUrl(evidence),
+          archiveUrl: archiveUrlFor(id),
+          message: `截图已复制进工作台归档库（${EVIDENCE_PURPOSE_LABEL[purpose]}）；请继续记录内容或完成任务。`,
+        };
   }
 
   /* ------------------------------------------------------------ accounts */

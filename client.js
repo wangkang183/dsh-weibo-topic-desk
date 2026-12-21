@@ -250,7 +250,7 @@ window.__ModuleLoader__.load({
 
       archive_eyebrow: '证据库',
       archive_title: '截图与内容归档',
-      archive_desc: '每次命中、每张截图都会复制进本地归档库；截图在任务结束后仍可回看。',
+      archive_desc: '桌面截图会复制进本地归档库；DSH Go 手机取证保存屏幕摘要，截图本体保留在对话工具结果中；任务结束后仍可回看。',
       archive_sub_evidence: '截图',
       archive_sub_posts: '博文',
       archive_sub_comments: '评论',
@@ -267,6 +267,10 @@ window.__ModuleLoader__.load({
       archive_empty_comments_body: '穿透评论区或发表评论后，记录的评论会出现在这里。',
       archive_empty_filtered: '这个任务还没有这类归档。',
       archive_open_hint: '点击查看大图',
+      archive_open_phone_hint: '查看手机取证摘要',
+      archive_phone_meta: '手机取证',
+      archive_phone_capture_tip: '手机屏幕取证：截图本体保留在 DSH Go 对话中，这里保存屏幕摘要。',
+      archive_phone_storage_note: '手机截图本体保留在 DSH Go 对话的工具结果中，未保存到本机证据库。',
       archive_close: '关闭',
       archive_preview_title: '截图详情',
       archive_url_label: '页面链接',
@@ -549,6 +553,7 @@ window.__ModuleLoader__.load({
       refresh: ['M19 8a7.5 7.5 0 1 0 1 6', 'M19 3v5h-5'],
       copy: ['M9 9h11v11H9z', 'M5 15H4V4h11v1'],
       download: ['M12 4v11', 'M8 11l4 4 4-4', 'M5 20h14'],
+      note: ['M6 4h12v16H6z', 'M9 9h6', 'M9 13h6', 'M9 17h4'],
       arrow: ['M5 12h14', 'M14 7l5 5-5 5'],
       check: ['M5 12.5l4.3 4.3L19 7'],
       alert: ['M12 4l8.5 15h-17L12 4Z', 'M12 9v4.5', 'M12 16.5h.01'],
@@ -2122,14 +2127,19 @@ window.__ModuleLoader__.load({
         lines.push('> ' + String(record.text || '').replace(/\n/g, '\n> '));
         lines.push('');
       }
-      lines.push(`## 关联截图证据（${linkedEvidence.length}）`);
+      lines.push(`## 关联证据（${linkedEvidence.length}）`);
       lines.push('');
       if (!linkedEvidence.length) lines.push('（未关联）');
       for (const evidence of linkedEvidence) {
         lines.push(`- **${evidence.title || evidence.id}**（${evidence.id}）`);
         if (evidence.excerpt) lines.push(`  - 画面摘录：${evidence.excerpt}`);
         if (evidence.url) lines.push(`  - 来源页面：${evidence.url}`);
-        lines.push('  - 截图原图：请从工作台「证据库」按证据 ID 另存，并作为附件随本文件人工提交。');
+        if (evidence.kind === 'phone-screen') {
+          lines.push('  - 手机屏幕截图：本体保留在 DSH Go 对话的工具结果中；本地未保存原图。');
+          if (evidence.phoneScreen) lines.push(`  - 屏幕取证摘要：${String(evidence.phoneScreen).replace(/\s+/g, ' ')}`);
+        } else {
+          lines.push('  - 截图原图：请从工作台「证据库」按证据 ID 另存，并作为附件随本文件人工提交。');
+        }
       }
       lines.push('');
       lines.push('---');
@@ -2278,6 +2288,7 @@ window.__ModuleLoader__.load({
         const severity = CASE_SEVERITIES.find((entry) => entry.id === item.severity) || CASE_SEVERITIES[1];
         const status = CASE_STATUSES.find((entry) => entry.id === item.status) || CASE_STATUSES[0];
         const linkedEvidence = (item.evidenceIds || []).map((id) => evidenceMap.get(id)).filter(Boolean);
+        const linkedShots = linkedEvidence.filter((entry) => entry.archiveUrl);
         const linkedRecords = (item.recordIds || []).map((id) => recordMap.get(id)).filter(Boolean);
         const busyRow = rowBusy === item.id;
         return h('article', { className: 'wbd-case-card', key: item.id, 'data-status': item.status, 'data-severity': item.severity },
@@ -2298,8 +2309,8 @@ window.__ModuleLoader__.load({
           item.response ? h('div', { className: 'wbd-case-block is-response' }, h('span', { className: 'wbd-case-block-label' }, t('case_response_title')), h('p', null, item.response)) : null,
           (linkedEvidence.length || linkedRecords.length)
             ? h('div', { className: 'wbd-case-links' },
-                linkedEvidence.length ? h('div', { className: 'wbd-case-evidence' },
-                  linkedEvidence.slice(0, 6).map((entry) => h('button', {
+                linkedShots.length ? h('div', { className: 'wbd-case-evidence' },
+                  linkedShots.slice(0, 6).map((entry) => h('button', {
                     key: entry.id, type: 'button', className: 'wbd-case-evidence-thumb', title: `${entry.title || entry.id} · ${t('archive_open_hint')}`,
                     onClick: () => setImagePreview(entry),
                   }, h('img', { src: entry.archiveUrl, alt: entry.title || entry.id, loading: 'lazy' }))),
@@ -2314,6 +2325,9 @@ window.__ModuleLoader__.load({
                     );
                   }),
                 ) : null,
+                linkedEvidence.some((entry) => entry.kind === 'phone-screen')
+                  ? h('div', { className: 'wbd-case-empty-links' }, t('archive_phone_capture_tip'))
+                  : null,
               )
             : h('div', { className: 'wbd-case-empty-links' }, t('case_no_links')),
           rowError.id === item.id ? h('div', { className: 'wbd-form-error', role: 'alert' }, h(Icon, { name: 'alert', size: 13 }), h('span', null, rowError.message)) : null,
@@ -2981,13 +2995,18 @@ window.__ModuleLoader__.load({
         } else {
           body = h('div', { className: 'wbd-ev-grid' },
             evidence.map((item) => h('button', {
-              key: item.id, type: 'button', className: 'wbd-ev-card', title: t('archive_open_hint'),
+              key: item.id, type: 'button', className: 'wbd-ev-card', title: t(item.kind === 'phone-screen' ? 'archive_open_phone_hint' : 'archive_open_hint'),
               onClick: () => setPreview(item),
             },
-              h('span', { className: 'wbd-ev-thumb' },
-                h('img', { src: item.archiveUrl, alt: item.title || t('archive_sub_evidence'), loading: 'lazy' }),
-                h('span', { className: 'wbd-ev-zoom' }, h(Icon, { name: 'scan', size: 13 }), t('archive_open_hint')),
-              ),
+              item.kind === 'phone-screen'
+                ? h('span', { className: 'wbd-ev-thumb is-note' },
+                    h(Icon, { name: 'note', size: 27 }),
+                    h('span', { className: 'wbd-ev-note' }, t('archive_phone_meta')),
+                  )
+                : h('span', { className: 'wbd-ev-thumb' },
+                    h('img', { src: item.archiveUrl, alt: item.title || t('archive_sub_evidence'), loading: 'lazy' }),
+                    h('span', { className: 'wbd-ev-zoom' }, h(Icon, { name: 'scan', size: 13 }), t('archive_open_hint')),
+                  ),
               h('span', { className: 'wbd-ev-body' },
                 h('span', { className: 'wbd-ev-top' },
                   h('span', { className: 'wbd-ev-badges' },
@@ -3001,7 +3020,7 @@ window.__ModuleLoader__.load({
                 h('span', { className: 'wbd-ev-meta' },
                   h('span', null, item.topicName || t('archive_topic')),
                   h('span', null, fmtTime(item.createdAt)),
-                  h('span', { className: 'wbd-mono' }, fmtBytes(item.bytes)),
+                  h('span', { className: 'wbd-mono' }, item.kind === 'phone-screen' ? t('archive_phone_meta') : fmtBytes(item.bytes)),
                 ),
               ),
             )),
@@ -3077,17 +3096,23 @@ window.__ModuleLoader__.load({
               className: 'wbd-modal-backdrop',
               onMouseDown: (event) => { if (event.target === event.currentTarget) setPreview(null); },
             },
-            h('div', { className: 'wbd-modal', ref: modalRef, role: 'dialog', 'aria-modal': 'true', 'aria-label': t('archive_preview_title') },
+            h('div', { className: 'wbd-modal', ref: modalRef, role: 'dialog', 'aria-modal': 'true', 'aria-label': t(preview.kind === 'phone-screen' ? 'archive_phone_meta' : 'archive_preview_title') },
               h('div', { className: 'wbd-modal-head' },
                 h('div', { className: 'wbd-modal-titles' },
-                  h('span', { className: 'wbd-eyebrow' }, t('archive_preview_title')),
+                  h('span', { className: 'wbd-eyebrow' }, t(preview.kind === 'phone-screen' ? 'archive_phone_meta' : 'archive_preview_title')),
                   h('h3', null, preview.title || t('archive_sub_evidence')),
                 ),
                 h('button', { type: 'button', className: 'wbd-iconbtn', ref: closeBtnRef, onClick: () => setPreview(null), 'aria-label': t('archive_close') }, h(Icon, { name: 'close', size: 18 })),
               ),
-              h('div', { className: 'wbd-modal-imagewrap' },
-                h('img', { src: preview.archiveUrl, alt: preview.title || t('archive_sub_evidence') }),
-              ),
+              preview.kind === 'phone-screen'
+                ? h('div', { className: 'wbd-modal-note' },
+                    h(Icon, { name: 'note', size: 24 }),
+                    h('p', null, t('archive_phone_storage_note')),
+                    preview.phoneScreen || preview.excerpt ? h('p', { className: 'wbd-modal-note-excerpt' }, preview.phoneScreen || preview.excerpt) : null,
+                  )
+                : h('div', { className: 'wbd-modal-imagewrap' },
+                    h('img', { src: preview.archiveUrl, alt: preview.title || t('archive_sub_evidence') }),
+                  ),
               h('div', { className: 'wbd-modal-meta' },
                 h(MetaRow, { label: t('archive_source_job') },
                   h(TypeChip, { type: preview.jobType || 'browse', t }),
@@ -3098,15 +3123,17 @@ window.__ModuleLoader__.load({
                   preview.contentId ? h('span', { className: 'wbd-mono' }, `↳ ${preview.contentId}`) : null,
                 ),
                 h(MetaRow, { label: t('archive_topic') }, h('span', null, preview.topicName || t('archive_topic'))),
-                h(MetaRow, { label: t('archive_captured') }, h('span', null, `${fmtTime(preview.createdAt, true)} · ${fmtBytes(preview.bytes)}`)),
+                h(MetaRow, { label: t('archive_captured') }, h('span', null, preview.kind === 'phone-screen' ? `${fmtTime(preview.createdAt, true)} · ${t('archive_phone_meta')}` : `${fmtTime(preview.createdAt, true)} · ${fmtBytes(preview.bytes)}`)),
                 preview.url ? h(MetaRow, { label: t('archive_url_label') }, h('a', { className: 'wbd-textlink', href: preview.url, target: '_blank', rel: 'noopener noreferrer' }, preview.url, h(Icon, { name: 'external', size: 12 }))) : null,
                 h(MetaRow, { label: t('archive_excerpt_label') }, h('span', null, preview.excerpt || t('archive_no_excerpt'))),
                 preview.note ? h(MetaRow, { label: t('archive_note_label') }, h('span', null, preview.note)) : null,
                 h(MetaRow, { label: t('archive_path_label') },
-                  h('div', { className: 'wbd-path-row' },
-                    h('code', { className: 'wbd-path-code' }, preview.storedPath),
-                    h('button', { type: 'button', className: 'wbd-btn is-sm is-quiet', onClick: copyStoredPath }, h(Icon, { name: 'copy', size: 13 }), t('copy_path')),
-                  ),
+                  preview.kind === 'phone-screen'
+                    ? h('span', null, t('archive_phone_storage_note'))
+                    : h('div', { className: 'wbd-path-row' },
+                        h('code', { className: 'wbd-path-code' }, preview.storedPath),
+                        h('button', { type: 'button', className: 'wbd-btn is-sm is-quiet', onClick: copyStoredPath }, h(Icon, { name: 'copy', size: 13 }), t('copy_path')),
+                      ),
                 ),
               ),
             ),
@@ -3937,6 +3964,9 @@ window.__ModuleLoader__.load({
 .wbd-ev-card:hover { border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 45%, var(--dsw-alias-border-l1)); transform: translateY(-1px); }
 .wbd-ev-thumb { position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; background: var(--dsw-alias-bg-layer-2); border-bottom: 1px solid var(--dsw-alias-border-l1); }
 .wbd-ev-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; transition: transform .25s ease; }
+.wbd-ev-thumb.is-note { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--dsw-alias-label-secondary); background: var(--dsw-alias-bg-layer-2); }
+.wbd-ev-thumb.is-note svg { color: var(--dsw-alias-brand-primary); }
+.wbd-ev-note { font-size: 11.5px; font-weight: 600; letter-spacing: .04em; }
 .wbd-ev-card:hover .wbd-ev-thumb img { transform: scale(1.025); }
 .wbd-ev-zoom { position: absolute; right: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--dsw-alias-border-l1); background: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 88%, transparent); color: var(--dsw-alias-label-primary); font-size: 11px; opacity: 0; transform: translateY(3px); transition: opacity .16s ease, transform .16s ease; backdrop-filter: blur(6px); }
 .wbd-ev-card:hover .wbd-ev-zoom, .wbd-ev-card:focus-visible .wbd-ev-zoom { opacity: 1; transform: none; }
@@ -3988,6 +4018,9 @@ window.__ModuleLoader__.load({
 .wbd-modal-titles h3 { margin-top: 4px; font-size: 16px; font-weight: 660; line-height: 1.5; letter-spacing: -0.01em; overflow-wrap: anywhere; }
 .wbd-modal-imagewrap { margin-top: 14px; overflow: hidden; border-radius: 12px; border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-2); }
 .wbd-modal-imagewrap img { display: block; width: 100%; max-height: 64vh; margin: 0 auto; object-fit: contain; }
+.wbd-modal-note { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 14px; padding: 18px 16px; border-radius: 12px; border: 1px dashed var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-secondary); font-size: 12.5px; line-height: 1.7; }
+.wbd-modal-note svg { color: var(--dsw-alias-brand-primary); }
+.wbd-modal-note-excerpt { color: var(--dsw-alias-label-primary); white-space: pre-wrap; overflow-wrap: anywhere; }
 .wbd-modal-meta { margin-top: 13px; display: flex; flex-direction: column; border-top: 1px solid var(--dsw-alias-border-l1); }
 .wbd-meta-row { display: grid; grid-template-columns: 98px minmax(0, 1fr); gap: 12px; align-items: start; padding: 9px 0; border-bottom: 1px solid color-mix(in srgb, var(--dsw-alias-border-l1) 72%, transparent); }
 .wbd-meta-row:last-child { border-bottom: 0; }

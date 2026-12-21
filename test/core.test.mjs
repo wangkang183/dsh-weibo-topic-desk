@@ -616,3 +616,82 @@ test('anti-smear cases: private evidence workspace with validation, links and li
     cleanup();
   }
 });
+
+test('DSH Go phone flow: job prompts allow phone tools, records work without URLs and phone evidence gates completion', () => {
+  const { store, cleanup } = tempStore();
+  try {
+    const toolList = createTools(store);
+    const contentSchema = toolList.find((tool) => tool.name === 'weibo_content_record').parameters.properties;
+    assert.equal(contentSchema.phone.type, 'boolean');
+    const archiveTool = toolList.find((tool) => tool.name === 'weibo_evidence_archive');
+    assert.equal(archiveTool.parameters.required.includes('filePath'), false);
+    assert.equal(archiveTool.parameters.properties.phoneScreen.type, 'string');
+    assert.match(archiveTool.description, /phoneScreen/);
+
+    const penetrate = store.createJob({
+      type: 'penetrate', topicName: '摄影', keywords: ['露营装备'], maxPosts: 5, maxComments: 8, maxProfiles: 3, maxProfilePosts: 4,
+    }).job;
+    assert.match(penetrate.prompt, /mcp__phone__/);
+    assert.match(penetrate.prompt, /screen/);
+    assert.match(penetrate.prompt, /手机操控流程/);
+    assert.match(penetrate.prompt, /phoneScreen/);
+    assert.match(penetrate.prompt, /phone: true/);
+    assert.match(penetrate.prompt, /cua_run_code/);
+    store.updateJob({ jobId: penetrate.id, status: 'running', stage: '手机读屏' });
+
+    assert.throws(
+      () => store.recordContent({ jobId: penetrate.id, kind: 'comment', text: '露营装备真不错', author: '小甲' }),
+      /authorProfileUrl/,
+    );
+    const comment = store.recordContent({ jobId: penetrate.id, kind: 'comment', text: '露营装备真不错', author: '小甲', phone: true }).record;
+    assert.equal(comment.authorProfileUrl, '');
+    assert.equal(comment.phone, true);
+    assert.deepEqual(comment.matchedKeywords, ['露营装备']);
+    const profile = store.recordContent({
+      jobId: penetrate.id, kind: 'profile_post', text: '露营装备分享给同好', author: '小甲', phone: true, sourceCommentId: comment.id,
+    }).record;
+    assert.equal(profile.phone, true);
+    assert.equal(profile.authorProfileUrl, '');
+    assert.equal(profile.sourceCommentId, comment.id);
+
+    assert.throws(
+      () => store.archiveEvidence({ jobId: penetrate.id, title: '未提供证据来源', purpose: 'context' }),
+      /缺少截图文件路径 filePath 或手机屏幕取证 phoneScreen/,
+    );
+    const hitShot = store.archiveEvidence({
+      jobId: penetrate.id, phoneScreen: '屏幕 s3：评论区首条 小甲：露营装备真不错', title: '命中评论：小甲 · 露营装备', purpose: 'hit', contentId: comment.id,
+    });
+    assert.equal(hitShot.evidence.kind, 'phone-screen');
+    assert.equal(hitShot.evidence.archiveUrl, '');
+    assert.equal(hitShot.archiveUrl, '');
+    assert.match(hitShot.message, /手机屏幕取证/);
+    assert.equal(hitShot.evidence.phoneScreen, '屏幕 s3：评论区首条 小甲：露营装备真不错');
+    const profileShot = store.archiveEvidence({
+      jobId: penetrate.id, phoneScreen: '屏幕 s4：小甲主页，露营装备分享给同好', title: '主页命中：小甲 · 露营装备', purpose: 'hit', contentId: profile.id,
+    });
+    assert.equal(profileShot.evidence.kind, 'phone-screen');
+    assert.equal(hitShot.evidence.contentId, comment.id);
+    assert.equal(profileShot.evidence.contentId, profile.id);
+    const done = store.updateJob({ jobId: penetrate.id, status: 'done', summary: '手机读屏记录 2 条命中并归档手机取证' }).job;
+    assert.equal(done.status, 'done');
+    const view = store.viewState();
+    assert.equal(view.stats.evidence, 2);
+    assert.equal(view.evidence.every((item) => item.kind === 'phone-screen' && item.archiveUrl === ''), true);
+
+    const publish = store.createJob({ type: 'publish', topicName: '摄影', content: '今天也把喜欢拍进照片里。', confirmed: true }).job;
+    assert.match(publish.prompt, /手机操控流程/);
+    assert.match(publish.prompt, /发微博手机流程/);
+    store.updateJob({ jobId: publish.id, status: 'running' });
+    const posted = store.recordContent({ jobId: publish.id, kind: 'post', text: '今天也把喜欢拍进照片里。', author: '摄影小号', phone: true }).record;
+    store.archiveEvidence({ jobId: publish.id, phoneScreen: '屏幕 s8：超话列表已出现该博文', title: '发微博成功：摄影超话', purpose: 'result', contentId: posted.id });
+    assert.throws(
+      () => store.updateJob({ jobId: publish.id, status: 'done', summary: '未确认' }),
+      /verified: true/,
+    );
+    const published = store.updateJob({ jobId: publish.id, status: 'done', summary: '手机核实博文已出现', verified: true }).job;
+    assert.equal(published.status, 'done');
+    assert.equal(published.verified, true);
+  } finally {
+    cleanup();
+  }
+});

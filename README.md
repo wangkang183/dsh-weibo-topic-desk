@@ -138,11 +138,13 @@ DSH 的微博超话工作台（v1.5）：在合规边界内帮助用户**为喜�
 - 浏览器与 DSH 的首次应用授权、系统输入授权仍由 DSH Computer Use 自身负责；审批不可用或被拒绝时，任务无法完成并会说明卡点。
 - UI 文案目前为中文（英文 locale 与中文共用同一份字典以避免缺键）。
 
-## 在 DSH Go 手机端使用（1.6.0 起；1.6.1 完成依赖体检）
+## 在 DSH Go 手机端使用（1.6.0 起；1.7.0 接入手机操控执行）
 
 本插件同时带 **DSH Web 半侧**和 **DSH Go 原生半侧**，安装同一包即可两边使用；DSH Go 的 `dshGo` 声明在普通 DSH Web 上不生效、互不影响。适配对象是社区项目 [ccch1mneyyy/dsh-Go](https://github.com/ccch1mneyyy/dsh-Go)（Flutter 原生 App + DSH 引擎）。
 
-> **最重要的依赖**：浏览超话、内容穿透、发帖、点赞、评论、账号校验和证据截图仍依赖 DSH 的桌面 **computer use（`cua_run_code`）+ 桌面 Chrome/Edge**。DSH Go 的手机本机引擎提供的是手机操控工具，不是桌面浏览器流程；因此手机本机可以使用原生面板、网页工作台做查看、排期、建案、结案/重开、复制摘要，但**真正执行任务需要让 DSH Go 连接安装了本插件、并有桌面 computer use 的电脑 DSH 主机**（SSH / DSHarness Remote；原生面板还需桥接可达）。系统提示已加约束：没有桌面 `cua_run_code` 时，智能体不得假装执行，要如实说明并引导。
+> **执行方式（1.7.0 起）**：桌面流程使用 DSH 内置 **computer use（`cua_run_code`）+ 桌面 Chrome/Edge**；DSH Go 手机本机引擎则使用 **手机操控工具**（`mcp__phone__screen / tap / type / scroll / open / apps / key / collect / run / handoff` 等，名称以当前工具列表为准）直接操作手机上的微博 App 或手机浏览器。任务指令会自动判断当前可用工具：有 `cua_run_code` 走桌面，有手机操控工具走手机流程，二者都没有才按阻塞规则停下，不假装执行。手机操控仅 DSH Go 本机引擎可用，需要用户先在 DSH Go 开启手机操控并完成授权（Android 无障碍/Shizuku/ADB 或 iOS CoreDevice，以 DSH Go 实际提示为准）；原生敏感动作确认和用户接管不得绕过，密码、验证码、支付始终交还用户。
+>
+> 手机流程的屏幕截图会作为工具结果出现在 DSH Go 对话中；插件工具读不到 DSH Go 内部截图文件，因此 `weibo_evidence_archive` 支持 `phoneScreen`（屏幕摘要/观察号）保存为**手机取证记录**，完成门禁仍按 hit/result/contentId/verified 校验；截图原图保留在对话里，本地只保存摘要，不伪造图片文件路径。若能拿到 DSH 可读的本地图片文件，仍可用 `filePath` 复制归档。
 
 ### 原生手机面板
 
@@ -179,7 +181,16 @@ DSH Go 会按 `package.json` 的 `dshGo` 清单显示三个入口，实际由 `m
 - **证据包导出不再只依赖浏览器下载**：点「导出证据包」会先在页内弹出已生成的 Markdown（可选中/长按），提供「下载 Markdown」与「复制 Markdown」；手机 WebView 不支持 blob 下载时可复制后粘贴保存。原生面板的「复制今日摘要」走 App 的 copy 效果，不依赖 WebView 剪贴板。
 - **案件截图缩略图改成页内查看大图**：不再用新窗口/当前窗口导航到图片地址（DSH Go 网页岛里同源链接会替换当前页面）；微博外链仍由 DSH Go 作为外部浏览器链接打开。
 - **老 WebView 的 `color-mix()` 回退**：样式中有 173 处 `color-mix()`，需要 iOS 16.2+ / Android WebView 111+；DSH Go 最低支持 iOS 15。1.6.1 增加 `@supports not (color: color-mix(...))` 降级层，重新用普通主题 token 定义边框、卡片、按钮、输入框、弹窗和提醒条；老设备会丢掉部分渐变/阴影/装饰但可读可用。
-- **系统提示增加手机边界**：没有桌面 `cua_run_code` 时不假装执行；手机原生面板只做可逆的本地/调度操作。
+- **系统提示增加执行选择**：有桌面 `cua_run_code` 走桌面流程，有 DSH Go 手机操控工具走手机流程，二者都没有才报阻塞、不假装执行；手机原生面板只做可逆的本地/调度操作。
+
+**1.7.0 手机操控执行链：**
+
+- **任务指令双流程**：每个单次任务/定时任务的执行指令都会先让智能体查看当前可用工具——桌面有 `cua_run_code` 走桌面流程；DSH Go 本机有手机操控工具（`mcp__phone__*`，实际名称以当前工具列表为准）走手机流程。末尾附手机流程，替代桌面专用的窗口、`cua_run_code`、`shot.path` 等步骤。
+- **手机流程覆盖所有任务类型**：浏览超话、内容穿透（评论区→命中评论者主页）、发微博、点赞、评论、账号校验。手机流程直接操作微博 App 或手机浏览器可见界面，按 screen 读屏 → tap/type/scroll/key 操作 → 再次读屏核实；每次关键动作通过 DSH Go 原生确认/接管，不绕过敏感按钮确认。
+- **手机内容记录**：`weibo_content_record` 新增 `phone: true`；手机页面看不到 URL 时 `url` / `parentPostUrl` / `authorProfileUrl` 可以留空，但作者、正文、命中关键词/情感与 `matchReason` 必须来自屏幕真实可见内容；`profile_post` 仍必须传 `sourceCommentId`。
+- **手机取证**：`weibo_evidence_archive` 的 `filePath` 改为可选，新增 `phoneScreen`（屏幕摘要/观察号）。手机屏幕工具请求 `image:true` 后，调用手机取证记录把摘要存入工作台（`kind: "phone-screen"`）；截图原图留在 DSH Go 对话的工具结果中，不伪称本地文件。若有 DSH 可读的本地图片文件仍可用 `filePath` 复制归档。
+- **完成门禁保留**：发微博/评论仍要求 `verified:true` + 记录 + `result` 且 `contentId` 指向记录；点赞要求 `result`；穿透每条命中要求 `hit` + `contentId`，0 命中要求 `context`；`filePath` 或 `phoneScreen` 均可作为证据来源。
+- **界面展示**：证据库、案件卡片和 Markdown 证据包对手机取证显示文字摘要，并明确标注“截图本体保留在 DSH Go 对话中，本地未保存原图”；不会伪造缩略图或路径。
 
 网页岛仍受 DSH Go 的结构限制：首次打开约需 200 MB 额外内存、1–3 秒冷启动（DSH Go 文档的模拟器估测，真机未验证）。如果只想快速查看状态，优先用上面的原生面板；需要完整编辑时再打开网页岛。
 
@@ -208,7 +219,8 @@ DSH Go 会按 `package.json` 的 `dshGo` 清单显示三个入口，实际由 `m
 | `navigator.clipboard` | 可能无权限，有回退 | 原 `copyText` 已有 `execCommand('copy')` 选区分支；导出弹层文本框可手动长按复制；原生面板复制走 App 效果 |
 | 字体 | 降级可用 | 衬线标题栈回退到系统 Georgia / Songti / SimSun / 通用 serif；Android 缺宋体时显示系统 serif，不影响功能；无外部字体/CDN 依赖 |
 | `Intl.DateTimeFormat` 时区 | 适用，有回退 | DSH Go 的 Node 24 通常带完整 ICU；native 数据构造对异常做兜底（日期按 UTC+8、时间按本地），不会因格式异常崩溃 |
-| 桌面 computer use / Chrome/Edge | **不适用于手机本机引擎** | DSH Go 手机本机引擎提供手机操控/系统操作，不是桌面 `cua_run_code` 的 Chrome/Edge 流程；执行浏览/互动/截图/账号校验必须连接带桌面 computer use 的电脑 DSH 主机。没有该工具时系统提示要求明确告知，不伪造执行 |
+| 执行工具：桌面 computer use / DSH Go 手机操控 | **两者都适用，1.7.0 起自动选择** | 桌面：`cua_run_code` + Chrome/Edge；DSH Go 本机：`mcp__phone__screen/tap/type/scroll/open/apps/key/collect/run/handoff` 等手机操控工具操作微博 App/手机浏览器。手机操控需用户在 DSH Go 开启并授权，敏感确认/接管不绕过；远程桌面主机走桌面流程；二者都没有时才报阻塞 |
+| 手机屏幕截图归档 | **部分适用，已用手机取证替代** | DSH Go 手机截图通过 MCP 图片块回到对话，不在插件可读的本地文件路径里；`weibo_evidence_archive` 现支持 `phoneScreen` 保存屏幕摘要为手机取证，原图保留在对话中；有可读本地文件时仍可用 `filePath`，不伪造本地截图 |
 | DSH Go 桥接 / 远程主机 | 视主机能力 | SSH 主机需装兼容的 dsh-go 桥并开放路由；中转主机没有原生面板/网页岛；桌面直连 DSH 的插件正常 |
 
 ## 本地开发与测试
@@ -229,7 +241,7 @@ DSH Go 会按 `package.json` 的 `dshGo` 清单显示三个入口，实际由 `m
 .\scripts\dsh-node.ps1 --test test/core.test.mjs test/client-static.test.mjs test/host-static.test.mjs test/accounts-automations.test.mjs test/dsh-schedule-compat.test.mjs test/mobile.test.mjs
 ```
 
-`test/core.test.mjs` 覆盖任务校验、关键词穿透、公开互动确认、运行态门禁、截图复制归档、完成条件、工具调用和反黑案件生命周期/关联校验/持久化；`test/accounts-automations.test.mjs` 用假的 DSH 定时服务覆盖账号登记/校验/改名重置、造势计划 create/update/pause/remove、任务周期校验、文案按日期轮换、回滚、`occurrence_at` 绑定去重、跨时区/改时区不可绕过、周期外 occurrence 拒绝、旧 occurrence 拒绝、登录失效门禁和新增工具；`test/dsh-schedule-compat.test.mjs` 直接调用 DSH Schedule 校验器验证 `HH:mm:ss` 格式以及新生成的每日 RRULE 周期、中段起跑和跨夏令时触发时间；`test/client-static.test.mjs` 覆盖文案/图标键、主题 token 约束、编辑式视觉识别层（衬线字体、连体台账、票据流程卡、非阻塞入场动画）、移动端触控/安全区/输入缩放样式、WebView 导出预览/复制替代、页内大图与 `color-mix()` 降级层、目标驱动信息架构、反黑案件与导出 UI、文案轮换、证据按案件筛选、周期表单字段与校验、模块工厂加载与槽位/语言注册；`test/host-static.test.mjs` 覆盖 7 条 Host 路由、工具、提示段注册、可选 dshGo 注入探测与基础方法校验；`test/mobile.test.mjs` 覆盖 DSH Go 清单唯一 id/长度/预算、v2 原生视图绑定与 v1 摘要降级、中英数据模型/优先级/占位/摘要复制、原生动作校验与本地可逆操作、以及 `registerDshGo` 仅在桥接存在时注册面板/状态条。
+`test/core.test.mjs` 覆盖任务校验、关键词穿透、公开互动确认、运行态门禁、截图复制归档、完成条件、工具调用、反黑案件生命周期/关联校验/持久化，以及 DSH Go 手机流程（任务提示双工具选择、`phone:true` 无 URL 记录、`phoneScreen` 手机取证与完成门禁）；`test/accounts-automations.test.mjs` 用假的 DSH 定时服务覆盖账号登记/校验/改名重置、造势计划 create/update/pause/remove、任务周期校验、文案按日期轮换、回滚、`occurrence_at` 绑定去重、跨时区/改时区不可绕过、周期外 occurrence 拒绝、旧 occurrence 拒绝、登录失效门禁和新增工具；`test/dsh-schedule-compat.test.mjs` 直接调用 DSH Schedule 校验器验证 `HH:mm:ss` 格式以及新生成的每日 RRULE 周期、中段起跑和跨夏令时触发时间；`test/client-static.test.mjs` 覆盖文案/图标键、主题 token 约束、编辑式视觉识别层（衬线字体、连体台账、票据流程卡、非阻塞入场动画）、移动端触控/安全区/输入缩放样式、WebView 导出预览/复制替代、页内大图与 `color-mix()` 降级层、手机取证展示、目标驱动信息架构、反黑案件与导出 UI、文案轮换、证据按案件筛选、周期表单字段与校验、模块工厂加载与槽位/语言注册；`test/host-static.test.mjs` 覆盖 7 条 Host 路由、工具、提示段注册、可选 dshGo 注入探测与基础方法校验；`test/mobile.test.mjs` 覆盖 DSH Go 清单唯一 id/长度/预算、v2 原生视图绑定与 v1 摘要降级、中英数据模型/优先级/占位/摘要复制、原生动作校验与本地可逆操作、以及 `registerDshGo` 仅在桥接存在时注册面板/状态条。
 
 ## 安装（本地目录）
 

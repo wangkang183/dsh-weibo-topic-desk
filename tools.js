@@ -40,7 +40,7 @@ export function createTools(store, manager) {
   return [
     {
       name: 'weibo_job_create',
-      description: '在超话工作台创建一条微博超话任务，返回 jobId 和完整执行指令（此时只是入队，尚未操作浏览器）。用户明确要求浏览某个超话、按关键词在超话内找博文/评论、在指定超话发微博/给指定博文点赞/评论，或切换校验已登记账号时使用；创建后立即按返回的 job.prompt 执行（除非用户说只要先排期、稍后再做）。开始前先加载 computer-use 技能并用 cua_run_code 操作页面。发微博、点赞、评论属于公开互动：只有用户已明确说出内容和目标并同意执行时才能传 confirmed=true，否则不要创建，先向用户确认。普通浏览请求可直接创建 browse 或 penetrate 任务；account_check 只切换核实账号，不互动。',
+      description: '在超话工作台创建一条微博超话任务，返回 jobId 和完整执行指令（此时只是入队，尚未操作页面）。用户明确要求浏览某个超话、按关键词在超话内找博文/评论、在指定超话发微博/给指定博文点赞/评论，或切换校验已登记账号时使用；创建后立即按返回的 job.prompt 执行（除非用户说只要先排期、稍后再做）。执行前先看 job.prompt 里的工具选择：桌面主机有 cua_run_code 时用 computer-use 技能 + cua_run_code 操作桌面 Chrome/Edge；DSH Go 手机本机引擎用手机操控工具（mcp__phone__apps/open/screen/tap/type/scroll/key/collect/handoff）操作手机上的微博 App 或手机浏览器。发微博、点赞、评论属于公开互动：只有用户已明确说出内容和目标并同意执行时才能传 confirmed=true，否则不要创建，先向用户确认。普通浏览请求可直接创建 browse 或 penetrate 任务；account_check 只切换核实账号，不互动。',
       parameters: parameters({
         type: { type: 'string', enum: JOB_TYPES, description: 'browse=浏览超话；penetrate=内容穿透（超话博文评论命中关键词或情感倾向 → 进入评论者主页 → 记录并截图主页里符合条件的关键词/情感发言）；publish=在超话发一条微博；like=给指定博文点赞；comment=给指定博文评论；account_check=只切换并校验已登记账号（需 accountId，不需要超话）。' },
         accountId: { type: 'string', description: '可选。指定执行账号的台账 id（先用 weibo_accounts 查看）；智能体会先切到该账号并核实昵称。account_check 时必填。' },
@@ -93,7 +93,7 @@ export function createTools(store, manager) {
     },
     {
       name: 'weibo_content_record',
-      description: '把在页面真实看到的内容写入工作台（仅任务为 running 时可用），返回的 record.id 用作截图归档的 contentId。作者、正文、链接、时间、互动数字只填页面实际可见的内容，看不到就留空，不推测。browse 任务记录超话博文（post）；发帖任务记录刚发表的 post，评论任务记录 comment；penetrate 任务的路径是评论→评论者主页→主页发言：命中评论用 kind="comment" 并传 authorProfileUrl=评论者主页链接；进入其主页后命中的发言用 kind="profile_post" 并传 authorProfileUrl 与 sourceCommentId=触发评论的 record.id。穿透内容必须至少命中关键词或情感倾向：关键词自动核对正文；情感倾向只能从任务配置里选，命中时传 matchedSentiments 与 matchReason（仅关键词命中时不用传）。相同内容重复调用会去重并返回已有 record.id。',
+      description: '把在页面真实看到的内容写入工作台（仅任务为 running 时可用），返回的 record.id 用作证据归档的 contentId。作者、正文、链接、时间、互动数字只填页面实际可见的内容，看不到就留空，不推测。browse 任务记录超话博文（post）；发帖任务记录刚发表的 post，评论任务记录 comment；penetrate 任务的路径是评论→评论者主页→主页发言：命中评论用 kind="comment" 并传 authorProfileUrl=评论者主页链接；进入其主页后命中的发言用 kind="profile_post" 并传 authorProfileUrl 与 sourceCommentId=触发评论的 record.id。穿透内容必须至少命中关键词或情感倾向：关键词自动核对正文；情感倾向只能从任务配置里选，命中时传 matchedSentiments 与 matchReason（仅关键词命中时不用传）。DSH Go 手机流程中传 phone:true（此时页面看不到 URL 可留空 url/parentPostUrl/authorProfileUrl，但 sourceCommentId 仍必填）。相同内容重复调用会去重并返回已有 record.id。',
       parameters: parameters({
         jobId: jobIdProp(),
         kind: { type: 'string', enum: ['post', 'comment', 'profile_post'], description: 'post=超话博文（browse/发帖目标等）；comment=评论（穿透起点或评论任务结果）；profile_post=内容穿透里评论者主页中的命中发言（仅 penetrate）。' },
@@ -102,6 +102,7 @@ export function createTools(store, manager) {
         url: { type: 'string', description: '可从页面获得的博文/评论链接（微博域名，可选）。' },
         parentPostUrl: { type: 'string', description: 'kind=comment 时：该评论所属博文的链接（微博域名，可选但建议填写）。' },
         authorProfileUrl: { type: 'string', description: '作者主页链接（微博域名）。penetrate 的 kind=comment / kind=profile_post 时必填，用于进入评论者主页；其他任务可选。' },
+        phone: { type: 'boolean', description: '仅 DSH Go 手机流程传 true：表示用手机操控工具在微博 App/手机浏览器采集，页面看不到 URL 时 url、parentPostUrl、authorProfileUrl 可留空；仍须传真实作者/正文/命中依据，profile_post 仍须 sourceCommentId。桌面流程不要传。' },
         sourceCommentId: { type: 'string', description: '仅 penetrate 的 kind=profile_post 时必填：触发进入该主页的命中评论 record.id。' },
         publishedAt: { type: 'string', description: '页面显示的发布时间原文，例如“12-21”“今天 09:30”；看不到就留空。' },
         stats: { type: 'string', description: '页面显示的互动数字原文，例如“赞 23 · 评论 4 · 转发 1”；只填实际看到的。' },
@@ -114,17 +115,18 @@ export function createTools(store, manager) {
     },
     {
       name: 'weibo_evidence_archive',
-      description: '把 DSH computer use 截下的窗口截图复制进超话工作台归档库（仅任务为 running 时可用）。在 cua_run_code 里用 win.getScreenshot() 取得 shot 后，把 shot.path 作为 filePath 传入；若反复返回 WINDOW_CHANGED，可先重新获取窗口再试，仍失败时可通过 CUA 操作浏览器可见界面使用浏览器自带截图（如 Chrome/Edge DevTools 命令菜单的 Capture screenshot）生成真实 PNG，再把该文件路径作为 filePath 传入；不得用页面脚本、CDP、HTTP 抓取或系统截屏替代。图片必须是完整未截断的 PNG/JPEG/WebP，最大 25 MB。purpose 说明证据用途：context=浏览/上下文/零命中页面；hit=穿透命中（命中评论或评论者主页命中发言，必须同时传 contentId=对应命中记录的 record.id）；result=发微博/点赞/评论的最终核实画面（发微博/评论必须传 contentId=已核实记录的 record.id；点赞可不传）；blocked=卡点页面。不传 purpose 时，互动任务默认 result，带 contentId 的穿透任务默认 hit，其它默认 context。成功后返回 evidenceId、归档路径和 archiveUrl；标题要写明画面证据（例如“命中评论：作者+关键词/情感依据”“作者主页命中发言：关键词或情感表达”“评论成功：正文”）。只把路径写在总结里不算归档。',
+      description: '记录任务证据（仅任务为 running 时可用），支持两种来源：① 桌面流程：把 DSH computer use 截下的窗口截图复制进归档库——在 cua_run_code 里用 win.getScreenshot() 取得 shot 后把 shot.path 作为 filePath 传入；图片必须是完整未截断的 PNG/JPEG/WebP，最大 25 MB；若反复返回 WINDOW_CHANGED 可按原规则重试或使用浏览器可见界面的截图功能；不得用页面脚本、CDP、HTTP 抓取或系统截屏替代。② DSH Go 手机流程：手机屏幕工具（screen，image:true）的截图本体保留在本次对话工具结果中，工作台读不到内部截图文件，因此传 phoneScreen=当前屏幕摘要/观察号，工作台把它保存为手机屏幕取证记录（本地没有截图原图，不伪造本地图片）；如果手机截图已保存为 DSH 可读的本地图片文件，也可照常用 filePath。purpose 说明证据用途：context=浏览/上下文/零命中页面；hit=穿透命中（命中评论或评论者主页命中发言，必须同时传 contentId=对应命中记录的 record.id）；result=发微博/点赞/评论的最终核实画面（发微博/评论必须传 contentId=已核实记录的 record.id；点赞可不传）；blocked=卡点页面。不传 purpose 时，互动任务默认 result，带 contentId 的穿透任务默认 hit，其它默认 context。filePath 与 phoneScreen 至少传一项；标题要写明证据（例如“命中评论：作者+关键词/情感依据”“作者主页命中发言：关键词或情感表达”“评论成功：正文”）。只在总结里写还不够，必须调用本工具留证。',
       parameters: parameters({
         jobId: jobIdProp(),
-        filePath: { type: 'string', description: 'cua_run_code 返回的截图对象 shot.path（绝对路径）；不是页面 URL。' },
+        filePath: { type: 'string', description: '桌面流程传 cua_run_code 返回的截图对象 shot.path（绝对路径）；不是页面 URL。DSH Go 手机流程若有 DSH 可读的本地图片文件也可传；与 phoneScreen 至少一项。' },
+        phoneScreen: { type: 'string', description: 'DSH Go 手机流程用：手机屏幕工具请求 image:true 后返回的当前屏幕摘要/观察号（最多 1200 字）。保存为手机屏幕取证记录，截图本体保留在对话中；与 filePath 至少一项。' },
         title: { type: 'string', description: '归档标题/画面说明，最多 160 字。' },
         url: { type: 'string', description: '截图对应的微博页面链接（可选，weibo.com / weibo.cn）。' },
         excerpt: { type: 'string', description: '画面中可核对的关键文字或结果，最多 1200 字（可选）。' },
         note: { type: 'string', description: '补充备注，最多 500 字（可选）。' },
         purpose: { type: 'string', enum: ['context', 'hit', 'result', 'blocked'], description: '截图用途：context=浏览/上下文/零命中页面；hit=穿透命中（命中评论或评论者主页命中发言）；result=发帖/点赞/评论最终核实；blocked=卡点。' },
         contentId: { type: 'string', description: '关联的内容记录 ID（weibo_content_record 返回的 record.id）：hit 必填（命中评论/主页发言的 record.id）；发微博/评论的 result 必填；点赞的 result 可留空；不传时截图仅关联到当前任务。' },
-      }, ['jobId', 'filePath']),
+      }, ['jobId']),
       output: jsonOutput(),
       execute: async (args) => pretty(store.archiveEvidence(args || {})),
     },
@@ -137,7 +139,7 @@ export function createTools(store, manager) {
     },
     {
       name: 'weibo_account_report',
-      description: '在浏览器里切换并核实微博账号后，回写该账号的登录/切换状态（仅影响工作台账号台账，不改变浏览器登录）。切换后确认昵称完全一致：status="ready"；登录页/验证码导致无法切换：status="expired" 并写 error；切换账号列表没有该昵称、需用户自行登录添加：status="pending" 并写 error。绝不能通过此工具改昵称或添加账号。',
+      description: '在桌面浏览器或 DSH Go 手机上的微博 App/手机浏览器里切换并核实账号后，回写该账号的登录/切换状态（仅影响工作台账号台账，不改变真实登录）。切换后确认昵称完全一致：status="ready"；登录页/验证码导致无法切换：status="expired" 并写 error；切换账号列表没有该昵称、需用户自行登录添加：status="pending" 并写 error。绝不能通过此工具改昵称或添加账号。',
       parameters: parameters({
         accountId: { type: 'string', description: '账号台账 id，来自 weibo_accounts。' },
         status: { type: 'string', enum: ['pending', 'ready', 'expired'], description: 'ready=已在页面切换并核实昵称一致；pending=待用户登录/添加；expired=登录失效需重新登录。' },
