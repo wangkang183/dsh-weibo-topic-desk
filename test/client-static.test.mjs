@@ -81,6 +81,24 @@ test('mobile web-island ergonomics cover touch targets, safe areas and input zoo
   assert.match(css, /\.wbd-root \{ -webkit-text-size-adjust: 100%;/);
 });
 
+test('mobile WebView fallbacks keep evidence export and image preview in-page', () => {
+  const start = source.indexOf('function CasesTab(props)');
+  const end = source.indexOf('/* -------------------------------------------------------- automations tab */');
+  const casesBlock = source.slice(start, end);
+  for (const term of ['exportPreview', 'downloadExport', 'copyExport', 'wbd-export-text', 'wbd-export-modal', 'setImagePreview(entry)', 'setExportPreview({ filename:', 'case_export_download', 'case_export_copy']) {
+    assert.ok(casesBlock.includes(term), `cases tab should contain ${term}`);
+  }
+  assert.doesNotMatch(casesBlock, /linkedEvidence\.slice\(0, 6\)\.map\(\(entry\) => h\('a', \{/);
+  assert.match(casesBlock, /onClick: \(\) => setImagePreview\(entry\)/);
+
+  const css = source.match(/const CSS = `([\s\S]*?)`;/)[1];
+  assert.match(css, /@supports not \(color: color-mix\(in srgb, currentColor, transparent\)\) \{/);
+  assert.match(css, /--wbd-rule: var\(--dsw-alias-border-l1\); --wbd-signal-soft: var\(--dsw-alias-bg-layer-2\);/);
+  assert.match(css, /\.wbd-export-actions \{ flex-direction: column; align-items: stretch; \}/);
+  assert.match(css, /\.wbd-export-text \{/);
+  assert.match(css, /\.wbd-export-image-wrap \{/);
+});
+
 test('interactive confirmation resets on edits and submit validates a snapshot', () => {
   const start = source.indexOf('function InteractTab(props)');
   const end = source.indexOf('/* ---------------------------------------------------------- archive tab */');

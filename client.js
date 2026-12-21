@@ -478,6 +478,11 @@ window.__ModuleLoader__.load({
       case_btn_delete_cancel: '取消',
       case_export_toast: '证据包已开始下载（Markdown 索引，截图原图请从证据库另存）。',
       case_export_failed: '导出证据包失败，请重试。',
+      case_export_title: '证据包已生成',
+      case_export_hint: '点「下载 Markdown」保存文件；若手机网页不支持下载，可点「复制 Markdown」后粘贴到备忘录或文件应用。',
+      case_export_download: '下载 Markdown',
+      case_export_copy: '复制 Markdown',
+      case_export_copied: '证据包 Markdown 已复制，可粘贴保存。',
       case_no_links: '未关联记录或截图',
       settings_fact_cases: '反黑案件',
     };
@@ -543,6 +548,7 @@ window.__ModuleLoader__.load({
       archive: ['M4 7h16v12H4z', 'M3 4h18v3H3z', 'M9 12h6'],
       refresh: ['M19 8a7.5 7.5 0 1 0 1 6', 'M19 3v5h-5'],
       copy: ['M9 9h11v11H9z', 'M5 15H4V4h11v1'],
+      download: ['M12 4v11', 'M8 11l4 4 4-4', 'M5 20h14'],
       arrow: ['M5 12h14', 'M14 7l5 5-5 5'],
       check: ['M5 12.5l4.3 4.3L19 7'],
       alert: ['M12 4l8.5 15h-17L12 4Z', 'M12 9v4.5', 'M12 16.5h.01'],
@@ -2160,6 +2166,8 @@ window.__ModuleLoader__.load({
       const [rowBusy, setRowBusy] = useState('');
       const [rowError, setRowError] = useState({ id: '', message: '' });
       const [deleteId, setDeleteId] = useState('');
+      const [exportPreview, setExportPreview] = useState(null);
+      const [imagePreview, setImagePreview] = useState(null);
 
       const setField = (key, value) => {
         setForm((prev) => ({ ...prev, [key]: value }));
@@ -2241,11 +2249,24 @@ window.__ModuleLoader__.load({
       const exportCase = (item) => {
         try {
           const markdown = buildCaseEvidencePack(item, evidence, state.posts || [], state.comments || [], t);
-          downloadTextFile(`weibo-evidence-${item.id}.md`, markdown);
+          setExportPreview({ filename: `weibo-evidence-${item.id}.md`, markdown, title: item.title });
+        } catch (err) {
+          props.notify(`${t('case_export_failed')}：${(err && err.message) || ''}`, 'error');
+        }
+      };
+      const downloadExport = () => {
+        if (!exportPreview) return;
+        try {
+          downloadTextFile(exportPreview.filename, exportPreview.markdown);
           props.notify(t('case_export_toast'), 'success');
         } catch (err) {
           props.notify(`${t('case_export_failed')}：${(err && err.message) || ''}`, 'error');
         }
+      };
+      const copyExport = async () => {
+        if (!exportPreview) return;
+        const ok = await copyText(exportPreview.markdown);
+        props.notify(ok ? t('case_export_copied') : t('toast_copy_failed'), ok ? 'success' : 'error');
       };
 
       const categoryOptions = CASE_CATEGORIES.map((entry) => h('option', { key: entry.id, value: entry.id }, t(entry.labelKey)));
@@ -2278,9 +2299,9 @@ window.__ModuleLoader__.load({
           (linkedEvidence.length || linkedRecords.length)
             ? h('div', { className: 'wbd-case-links' },
                 linkedEvidence.length ? h('div', { className: 'wbd-case-evidence' },
-                  linkedEvidence.slice(0, 6).map((entry) => h('a', {
-                    key: entry.id, className: 'wbd-case-evidence-thumb', href: entry.archiveUrl || '#',
-                    target: '_blank', rel: 'noopener noreferrer', title: entry.title || entry.id,
+                  linkedEvidence.slice(0, 6).map((entry) => h('button', {
+                    key: entry.id, type: 'button', className: 'wbd-case-evidence-thumb', title: `${entry.title || entry.id} · ${t('archive_open_hint')}`,
+                    onClick: () => setImagePreview(entry),
                   }, h('img', { src: entry.archiveUrl, alt: entry.title || entry.id, loading: 'lazy' }))),
                 ) : null,
                 linkedRecords.length ? h('div', { className: 'wbd-case-record-list' },
@@ -2312,7 +2333,8 @@ window.__ModuleLoader__.load({
         );
       };
 
-      return h('div', { className: 'wbd-two' },
+      return h(React.Fragment, null,
+        h('div', { className: 'wbd-two' },
         h('form', { className: 'wbd-card wbd-form-card', onSubmit: submit, noValidate: true },
           h('div', { className: 'wbd-form-head' },
             h('span', { className: 'wbd-eyebrow' }, t('cases_eyebrow')),
@@ -2393,6 +2415,58 @@ window.__ModuleLoader__.load({
               : h(EmptyState, { compact: true, icon: 'shield', title: t('case_empty_title'), body: t('case_empty_body') }),
           ),
         ),
+        ),
+        exportPreview
+          ? h('div', {
+              className: 'wbd-modal-backdrop',
+              onMouseDown: (event) => { if (event.target === event.currentTarget) setExportPreview(null); },
+            },
+            h('div', { className: 'wbd-modal wbd-export-modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('case_export_title') },
+              h('div', { className: 'wbd-modal-head' },
+                h('div', { className: 'wbd-modal-titles' },
+                  h('span', { className: 'wbd-eyebrow' }, t('tab_cases')),
+                  h('h3', null, t('case_export_title')),
+                ),
+                h('button', { type: 'button', className: 'wbd-iconbtn', onClick: () => setExportPreview(null), 'aria-label': t('archive_close') },
+                  h(Icon, { name: 'close', size: 18 })),
+              ),
+              h('p', { className: 'wbd-export-hint' }, `${exportPreview.title} · ${exportPreview.filename}`),
+              h('p', { className: 'wbd-export-hint' }, t('case_export_hint')),
+              h('textarea', {
+                className: 'wbd-textarea wbd-export-text', readOnly: true, rows: 14, value: exportPreview.markdown,
+                'aria-label': t('case_export_title'), onFocus: (event) => { try { event.target.select(); } catch { /* selection optional */ } },
+              }),
+              h('div', { className: 'wbd-export-actions' },
+                h('button', { type: 'button', className: 'wbd-btn is-primary is-lg', onClick: downloadExport },
+                  h(Icon, { name: 'download', size: 15 }), t('case_export_download')),
+                h('button', { type: 'button', className: 'wbd-btn is-lg', onClick: copyExport },
+                  h(Icon, { name: 'copy', size: 15 }), t('case_export_copy')),
+                h('button', { type: 'button', className: 'wbd-btn is-lg is-quiet', onClick: () => setExportPreview(null) }, t('archive_close')),
+              ),
+            ),
+          )
+          : null,
+        imagePreview
+          ? h('div', {
+              className: 'wbd-modal-backdrop',
+              onMouseDown: (event) => { if (event.target === event.currentTarget) setImagePreview(null); },
+            },
+            h('div', { className: 'wbd-modal wbd-image-modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('archive_preview_title') },
+              h('div', { className: 'wbd-modal-head' },
+                h('div', { className: 'wbd-modal-titles' },
+                  h('span', { className: 'wbd-eyebrow' }, t('tab_cases')),
+                  h('h3', null, imagePreview.title || imagePreview.id),
+                ),
+                h('button', { type: 'button', className: 'wbd-iconbtn', onClick: () => setImagePreview(null), 'aria-label': t('archive_close') },
+                  h(Icon, { name: 'close', size: 18 })),
+              ),
+              h('div', { className: 'wbd-export-image-wrap' },
+                h('img', { className: 'wbd-export-image', src: imagePreview.archiveUrl, alt: imagePreview.title || imagePreview.id }),
+              ),
+              imagePreview.excerpt ? h('p', { className: 'wbd-export-hint' }, imagePreview.excerpt) : null,
+            ),
+          )
+          : null,
       );
     }
 
@@ -3624,7 +3698,8 @@ window.__ModuleLoader__.load({
 .wbd-case-block p { color: var(--dsw-alias-label-primary); font-size: 12.6px; line-height: 1.72; white-space: pre-wrap; overflow-wrap: anywhere; }
 .wbd-case-links { display: flex; flex-direction: column; gap: 9px; margin-top: 11px; }
 .wbd-case-evidence { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
-.wbd-case-evidence-thumb { display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 8px; border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-2); }
+.wbd-case-evidence-thumb { display: block; width: 100%; padding: 0; margin: 0; appearance: none; cursor: pointer; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 8px; border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-2); }
+.wbd-case-evidence-thumb:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
 .wbd-case-evidence-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .wbd-case-record-list { display: flex; flex-direction: column; gap: 7px; }
 .wbd-case-record { display: flex; flex-direction: column; gap: 3px; padding: 8px 9px; border-radius: 9px; border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-2); font-size: 11.8px; line-height: 1.55; }
@@ -3634,6 +3709,12 @@ window.__ModuleLoader__.load({
 .wbd-case-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .wbd-case-counts { color: var(--dsw-alias-label-secondary); font-size: 11.5px; }
 .wbd-case-actions .wbd-record-spacer { flex: 1 1 auto; }
+.wbd-export-modal, .wbd-image-modal { width: min(700px, 100%); }
+.wbd-export-hint { margin-top: 9px; color: var(--dsw-alias-label-secondary); font-size: 12.3px; line-height: 1.68; }
+.wbd-export-text { width: 100%; min-height: 270px; max-height: 46vh; margin-top: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.62; white-space: pre; resize: vertical; }
+.wbd-export-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.wbd-export-image-wrap { display: grid; place-items: center; margin-top: 13px; overflow: hidden; border: 1px solid var(--wbd-rule, var(--dsw-alias-border-l1)); border-radius: 10px; background: var(--dsw-alias-bg-layer-2); }
+.wbd-export-image { display: block; max-width: 100%; max-height: 62vh; object-fit: contain; }
 
 .wbd-stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
 .wbd-stat { display: flex; flex-direction: column; padding: 14px 16px 14px; border-radius: 15px; border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-1); min-width: 0; }
@@ -4419,6 +4500,56 @@ window.__ModuleLoader__.load({
   .wbd-case-evidence { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .wbd-form-foot { gap: 8px; }
   .wbd-form-foot .wbd-btn.is-lg { width: 100%; }
+  .wbd-export-actions { flex-direction: column; align-items: stretch; }
+  .wbd-export-actions .wbd-btn { width: 100%; }
+}
+
+/* Older iOS 15 / Android WebView fallbacks: no color-mix(), plain theme tokens only. */
+@supports not (color: color-mix(in srgb, currentColor, transparent)) {
+  .wbd-root { --wbd-rule: var(--dsw-alias-border-l1); --wbd-signal-soft: var(--dsw-alias-bg-layer-2); --wbd-signal-line: var(--dsw-alias-border-l2); background-image: none; }
+  .wbd-top { border-bottom-color: var(--dsw-alias-border-l1); }
+  .wbd-brandmark { background: var(--dsw-alias-bg-layer-1); border-color: var(--dsw-alias-border-l1); box-shadow: none; }
+  .wbd-tabs { background: var(--dsw-alias-bg-base); border-color: var(--dsw-alias-border-l1); box-shadow: none; backdrop-filter: none; }
+  .wbd-tab:hover { background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary); }
+  .wbd-tab[data-active="true"] { background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-brand-primary); }
+  .wbd-tab-badge { background: var(--dsw-alias-brand-primary); color: var(--dsw-alias-bg-layer-1); }
+  .wbd-hero { background: var(--dsw-alias-bg-layer-1); border-color: var(--dsw-alias-border-l1); box-shadow: none; }
+  .wbd-hero::before { background: var(--dsw-alias-brand-primary); }
+  .wbd-hero::after { display: none; }
+  .wbd-hero-flow { background: var(--dsw-alias-bg-layer-2); border-color: var(--dsw-alias-border-l1); box-shadow: none; backdrop-filter: none; }
+  .wbd-flow-num { background: var(--dsw-alias-bg-layer-2); border-color: var(--dsw-alias-border-l1); color: var(--dsw-alias-brand-primary); }
+  .wbd-btn { background: var(--dsw-alias-bg-layer-1); border-color: var(--dsw-alias-border-l1); box-shadow: none; }
+  .wbd-btn:hover:not(:disabled) { background: var(--dsw-alias-bg-layer-2); border-color: var(--dsw-alias-border-l2); }
+  .wbd-btn.is-primary { background: var(--dsw-alias-bg-layer-2); border-color: var(--dsw-alias-brand-primary); color: var(--dsw-alias-brand-primary); box-shadow: none; }
+  .wbd-btn.is-public { background: var(--dsw-alias-bg-layer-2); border-color: var(--dsw-alias-state-warn-primary); color: var(--dsw-alias-state-warn-primary); box-shadow: none; }
+  .wbd-btn.is-primary:hover:not(:disabled), .wbd-btn.is-public:hover:not(:disabled) { background: var(--dsw-alias-bg-layer-1); }
+  .wbd-btn.is-quiet { background: transparent; border-color: transparent; color: var(--dsw-alias-label-secondary); box-shadow: none; }
+  .wbd-quick-btn { background: var(--dsw-alias-bg-layer-1); border-color: var(--dsw-alias-border-l1); box-shadow: none; }
+  .wbd-quick-btn:hover { background: var(--dsw-alias-bg-layer-2); border-color: var(--dsw-alias-border-l2); color: var(--dsw-alias-brand-primary); }
+  .wbd-feature-grid { background: var(--dsw-alias-bg-layer-1); border-color: var(--dsw-alias-border-l1); box-shadow: none; }
+  .wbd-feature + .wbd-feature { border-left-color: var(--dsw-alias-border-l1); }
+  .wbd-feature.is-primary { background: var(--dsw-alias-bg-layer-1); box-shadow: inset 0 3px 0 var(--dsw-alias-brand-primary); }
+  .wbd-feature:hover, .wbd-feature.is-primary:hover { background: var(--dsw-alias-bg-layer-2); }
+  .wbd-feature-status { background: var(--dsw-alias-bg-layer-2); border-color: var(--dsw-alias-border-l1); }
+  .wbd-alert-band { background: var(--dsw-alias-bg-layer-1); border-color: var(--dsw-alias-border-l1); border-left-color: var(--dsw-alias-state-warn-primary); }
+  .wbd-case-mini-list { background: var(--dsw-alias-bg-layer-1); border-color: var(--dsw-alias-border-l1); }
+  .wbd-case-mini + .wbd-case-mini { border-left-color: var(--dsw-alias-border-l1); }
+  .wbd-case-mini:hover { background: var(--dsw-alias-bg-layer-2); }
+  .wbd-case-mini[data-severity="high"] { box-shadow: inset 0 3px 0 var(--dsw-alias-state-warn-primary); }
+  .wbd-case-mini[data-severity="medium"] { box-shadow: inset 0 3px 0 var(--dsw-alias-brand-primary); }
+  .wbd-card, .wbd-job, .wbd-record, .wbd-auto-card, .wbd-side-card, .wbd-ev-card, .wbd-case-card, .wbd-case-mini-empty, .wbd-empty, .wbd-modal { background: var(--dsw-alias-bg-layer-1); border-color: var(--dsw-alias-border-l1); box-shadow: none; }
+  .wbd-case-mini-badge, .wbd-case-badge, .wbd-case-block, .wbd-case-record, .wbd-case-id { background: var(--dsw-alias-bg-layer-2); border-color: var(--dsw-alias-border-l1); }
+  .wbd-case-block.is-response { background: var(--dsw-alias-bg-layer-2); border-color: var(--dsw-alias-brand-primary); }
+  .wbd-input, .wbd-select, .wbd-textarea, .wbd-input-accent { background: var(--dsw-alias-bg-layer-1); border-color: var(--dsw-alias-border-l1); }
+  .wbd-input:focus, .wbd-select:focus, .wbd-textarea:focus, .wbd-input-accent:focus-within { border-color: var(--dsw-alias-brand-primary); box-shadow: 0 0 0 3px var(--dsw-alias-bg-layer-2); background: var(--dsw-alias-bg-layer-1); }
+  .wbd-segment, .wbd-launch-mode, .wbd-launch-head, .wbd-settings-band, .wbd-settings-fact, .wbd-note, .wbd-form-notice { background: var(--dsw-alias-bg-layer-1); border-color: var(--dsw-alias-border-l1); }
+  .wbd-segment-btn[data-active="true"], .wbd-subtab[data-active="true"], .wbd-launch-mode[data-active="true"] { background: var(--dsw-alias-bg-layer-2); border-color: var(--dsw-alias-border-l1); color: var(--dsw-alias-brand-primary); }
+  .wbd-side-card.is-public { background: var(--dsw-alias-bg-layer-1); border-color: var(--dsw-alias-state-warn-primary); }
+  .wbd-job::before { background: var(--dsw-alias-border-l2); }
+  .wbd-job[data-status="running"]::before { background: var(--dsw-alias-brand-primary); }
+  .wbd-job[data-status="done"]::before { background: var(--dsw-alias-state-success-primary); }
+  .wbd-job[data-status="blocked"]::before { background: var(--dsw-alias-state-warn-primary); }
+  .wbd-toast { background: var(--dsw-alias-bg-layer-2); border-color: var(--dsw-alias-border-l1); }
 }
 `;
 

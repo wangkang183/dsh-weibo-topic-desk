@@ -138,9 +138,11 @@ DSH 的微博超话工作台（v1.5）：在合规边界内帮助用户**为喜�
 - 浏览器与 DSH 的首次应用授权、系统输入授权仍由 DSH Computer Use 自身负责；审批不可用或被拒绝时，任务无法完成并会说明卡点。
 - UI 文案目前为中文（英文 locale 与中文共用同一份字典以避免缺键）。
 
-## 在 DSH Go 手机端使用（1.6.0）
+## 在 DSH Go 手机端使用（1.6.0 起；1.6.1 完成依赖体检）
 
 本插件同时带 **DSH Web 半侧**和 **DSH Go 原生半侧**，安装同一包即可两边使用；DSH Go 的 `dshGo` 声明在普通 DSH Web 上不生效、互不影响。适配对象是社区项目 [ccch1mneyyy/dsh-Go](https://github.com/ccch1mneyyy/dsh-Go)（Flutter 原生 App + DSH 引擎）。
+
+> **最重要的依赖**：浏览超话、内容穿透、发帖、点赞、评论、账号校验和证据截图仍依赖 DSH 的桌面 **computer use（`cua_run_code`）+ 桌面 Chrome/Edge**。DSH Go 的手机本机引擎提供的是手机操控工具，不是桌面浏览器流程；因此手机本机可以使用原生面板、网页工作台做查看、排期、建案、结案/重开、复制摘要，但**真正执行任务需要让 DSH Go 连接安装了本插件、并有桌面 computer use 的电脑 DSH 主机**（SSH / DSHarness Remote；原生面板还需桥接可达）。系统提示已加约束：没有桌面 `cua_run_code` 时，智能体不得假装执行，要如实说明并引导。
 
 ### 原生手机面板
 
@@ -172,6 +174,13 @@ DSH Go 会按 `package.json` 的 `dshGo` 清单显示三个入口，实际由 `m
 - `env(safe-area-inset-*)` 安全区、`100dvh` 弹窗高度、底部提示条安全区、隐藏横向滚动条；
 - 更紧凑的 390px 导航与移动端栏距；原三列连体台账/截图网格在窄屏自动折叠，表单保持单列。
 
+**1.6.1 针对 WebView 依赖的补强：**
+
+- **证据包导出不再只依赖浏览器下载**：点「导出证据包」会先在页内弹出已生成的 Markdown（可选中/长按），提供「下载 Markdown」与「复制 Markdown」；手机 WebView 不支持 blob 下载时可复制后粘贴保存。原生面板的「复制今日摘要」走 App 的 copy 效果，不依赖 WebView 剪贴板。
+- **案件截图缩略图改成页内查看大图**：不再用新窗口/当前窗口导航到图片地址（DSH Go 网页岛里同源链接会替换当前页面）；微博外链仍由 DSH Go 作为外部浏览器链接打开。
+- **老 WebView 的 `color-mix()` 回退**：样式中有 173 处 `color-mix()`，需要 iOS 16.2+ / Android WebView 111+；DSH Go 最低支持 iOS 15。1.6.1 增加 `@supports not (color: color-mix(...))` 降级层，重新用普通主题 token 定义边框、卡片、按钮、输入框、弹窗和提醒条；老设备会丢掉部分渐变/阴影/装饰但可读可用。
+- **系统提示增加手机边界**：没有桌面 `cua_run_code` 时不假装执行；手机原生面板只做可逆的本地/调度操作。
+
 网页岛仍受 DSH Go 的结构限制：首次打开约需 200 MB 额外内存、1–3 秒冷启动（DSH Go 文档的模拟器估测，真机未验证）。如果只想快速查看状态，优先用上面的原生面板；需要完整编辑时再打开网页岛。
 
 ### 安装与兼容
@@ -180,6 +189,27 @@ DSH Go 会按 `package.json` 的 `dshGo` 清单显示三个入口，实际由 `m
 - 原生面板/状态条/胶囊需要目标主机带 DSH Go 桥接。手机本机引擎自带桥接；SSH 主机需另行安装兼容桥并让路由可达；中转主机不提供原生面板（网页岛也不可用）。没有桥时不影响插件工具与桌面 Web 工作台。
 - 在目标主机的 `web` profile 安装：`dsh plugin --profile web add <插件目录>`。Android 本机引擎的「从本地导入」接受 npm pack 生成的 `.tgz`；Release 同时提供 `.tgz` 与 `.zip`。
 - 兼容校验：`package.json` 的 `dshGo` 清单通过 DSH Go 官方 `sdk/plugin-kit` 校验，`--load` 加载实际宿主代码后注册 3 个原生位置（面板 `desk`、状态条 `brief`、胶囊 `open-desk`），中英文 6 个视图全部 `ok`（仅有自动对比度校正提示）。**未在真机 DSH Go 上做点击验收**；实际效果取决于 App 版本（v2 视图、`chat.panel` / `plugin` / `presentation: sheet` 等新位置需较新 App，老 App 自动退回 v1 摘要视图）。
+
+### 移动端依赖体检表（1.6.1）
+
+| 依赖 / 能力 | 移动端是否适用 | 依据与处理 |
+|---|---|---|
+| 第三方 npm 运行依赖 | 无第三方依赖 | 运行文件只 import Node 内置 `node:fs` / `node:path` / `node:crypto` / `node:os` 与本地模块；无原生扩展，DSH Go 的 Node 24 可用 |
+| 本地存储 | 适用 | 存在 `$DSH_HOME/storages/weibo-topic-desk`（Android 本机引擎为 App 自带 Linux 环境的 DSH 家目录），只写插件数据目录；不需要外部存储权限 |
+| DSH 宿主服务 | 适用（rc.2 已核对） | `webServer.register` 的 `kind: exact` / `auth: required`、`systemPrompt.section`、`workingDirectory.defaultDirectory` 均在 rc.2 类型中存在；`schedule` 的 create/edit/view/catalog/list 方法存在，RRULE 校验器 2/2 通过 |
+| DSH 定时服务 | 适用但只负责触发 | DSH Go 运行时锁文件包含 `@deepseek-ai/dsh-schedule@0.3.0-rc.2`；到点创建的执行会话仍需要桌面 `cua_run_code` 才能真正操作微博 |
+| 原生面板/状态条/胶囊 | 适用，需桥接 | 官方 `plugin-kit check --load` 通过；仅依赖本机桥接或兼容远程桥；中转主机不适用 |
+| 原生动作（启停计划/结案重开/复制摘要） | 适用 | 走 DSH Go 的 invoke 与 App copy/toast/refresh 效果，不依赖 WebView 剪贴板或下载；只做本地可逆状态或调度写入 |
+| 网页工作台（网页岛） | 有条件适用 | 需主机可提供 DSH Web + 桥接/路由门控/资源预算；首次约 200MB/1–3 秒是 DSH Go 文档的模拟器估测，真机未验证；无 Web 页面的中转主机不可用 |
+| 触控 / 安全区 / 输入缩放 | 已适配 | 自管 44px 触控目标、46px 输入、16px 输入字号、`env(safe-area-inset-*)`、`100dvh` 弹层回退 |
+| CSS `color-mix()` / 渐变 / 毛玻璃 | 新 WebView 适用；旧 WebView 降级 | 173 处依赖 `color-mix()`（iOS 16.2+/Chromium 111+）；1.6.1 提供纯 token 回退层；`backdrop-filter`、网格底纹、部分渐变/阴影在旧 WebView 会被忽略，不影响操作 |
+| Blob 下载 | 不可靠，已加替代 | DSH Go 网页岛源码未发现 `DownloadListener` / blob 下载处理；1.6.1 证据包导出改为页内预览 + 下载/复制双通道，复制失败还可长按文本框手动复制 |
+| `target="_blank"` 图片链接 | 不适用（会被当导航） | DSH Go 同源链接留在网页岛加载；案件截图改为页内大图弹层；微博 https 外链由 App 外部打开 |
+| `navigator.clipboard` | 可能无权限，有回退 | 原 `copyText` 已有 `execCommand('copy')` 选区分支；导出弹层文本框可手动长按复制；原生面板复制走 App 效果 |
+| 字体 | 降级可用 | 衬线标题栈回退到系统 Georgia / Songti / SimSun / 通用 serif；Android 缺宋体时显示系统 serif，不影响功能；无外部字体/CDN 依赖 |
+| `Intl.DateTimeFormat` 时区 | 适用，有回退 | DSH Go 的 Node 24 通常带完整 ICU；native 数据构造对异常做兜底（日期按 UTC+8、时间按本地），不会因格式异常崩溃 |
+| 桌面 computer use / Chrome/Edge | **不适用于手机本机引擎** | DSH Go 手机本机引擎提供手机操控/系统操作，不是桌面 `cua_run_code` 的 Chrome/Edge 流程；执行浏览/互动/截图/账号校验必须连接带桌面 computer use 的电脑 DSH 主机。没有该工具时系统提示要求明确告知，不伪造执行 |
+| DSH Go 桥接 / 远程主机 | 视主机能力 | SSH 主机需装兼容的 dsh-go 桥并开放路由；中转主机没有原生面板/网页岛；桌面直连 DSH 的插件正常 |
 
 ## 本地开发与测试
 
@@ -199,7 +229,7 @@ DSH Go 会按 `package.json` 的 `dshGo` 清单显示三个入口，实际由 `m
 .\scripts\dsh-node.ps1 --test test/core.test.mjs test/client-static.test.mjs test/host-static.test.mjs test/accounts-automations.test.mjs test/dsh-schedule-compat.test.mjs test/mobile.test.mjs
 ```
 
-`test/core.test.mjs` 覆盖任务校验、关键词穿透、公开互动确认、运行态门禁、截图复制归档、完成条件、工具调用和反黑案件生命周期/关联校验/持久化；`test/accounts-automations.test.mjs` 用假的 DSH 定时服务覆盖账号登记/校验/改名重置、造势计划 create/update/pause/remove、任务周期校验、文案按日期轮换、回滚、`occurrence_at` 绑定去重、跨时区/改时区不可绕过、周期外 occurrence 拒绝、旧 occurrence 拒绝、登录失效门禁和新增工具；`test/dsh-schedule-compat.test.mjs` 直接调用 DSH Schedule 校验器验证 `HH:mm:ss` 格式以及新生成的每日 RRULE 周期、中段起跑和跨夏令时触发时间；`test/client-static.test.mjs` 覆盖文案/图标键、主题 token 约束、编辑式视觉识别层（衬线字体、连体台账、票据流程卡、非阻塞入场动画）、移动端触控/安全区/输入缩放样式、目标驱动信息架构、反黑案件与导出 UI、文案轮换、证据按案件筛选、周期表单字段与校验、模块工厂加载与槽位/语言注册；`test/host-static.test.mjs` 覆盖 7 条 Host 路由、工具、提示段注册、可选 dshGo 注入探测与基础方法校验；`test/mobile.test.mjs` 覆盖 DSH Go 清单唯一 id/长度/预算、v2 原生视图绑定与 v1 摘要降级、中英数据模型/优先级/占位/摘要复制、原生动作校验与本地可逆操作、以及 `registerDshGo` 仅在桥接存在时注册面板/状态条。
+`test/core.test.mjs` 覆盖任务校验、关键词穿透、公开互动确认、运行态门禁、截图复制归档、完成条件、工具调用和反黑案件生命周期/关联校验/持久化；`test/accounts-automations.test.mjs` 用假的 DSH 定时服务覆盖账号登记/校验/改名重置、造势计划 create/update/pause/remove、任务周期校验、文案按日期轮换、回滚、`occurrence_at` 绑定去重、跨时区/改时区不可绕过、周期外 occurrence 拒绝、旧 occurrence 拒绝、登录失效门禁和新增工具；`test/dsh-schedule-compat.test.mjs` 直接调用 DSH Schedule 校验器验证 `HH:mm:ss` 格式以及新生成的每日 RRULE 周期、中段起跑和跨夏令时触发时间；`test/client-static.test.mjs` 覆盖文案/图标键、主题 token 约束、编辑式视觉识别层（衬线字体、连体台账、票据流程卡、非阻塞入场动画）、移动端触控/安全区/输入缩放样式、WebView 导出预览/复制替代、页内大图与 `color-mix()` 降级层、目标驱动信息架构、反黑案件与导出 UI、文案轮换、证据按案件筛选、周期表单字段与校验、模块工厂加载与槽位/语言注册；`test/host-static.test.mjs` 覆盖 7 条 Host 路由、工具、提示段注册、可选 dshGo 注入探测与基础方法校验；`test/mobile.test.mjs` 覆盖 DSH Go 清单唯一 id/长度/预算、v2 原生视图绑定与 v1 摘要降级、中英数据模型/优先级/占位/摘要复制、原生动作校验与本地可逆操作、以及 `registerDshGo` 仅在桥接存在时注册面板/状态条。
 
 ## 安装（本地目录）
 
