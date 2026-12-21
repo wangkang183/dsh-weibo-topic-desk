@@ -138,27 +138,33 @@ test('penetration form accepts keywords or sentiments, profile caps, and archive
   assert.match(source, /kind: item\.kind \|\| 'post'/);
 });
 
-test('navigation is a single launch → plan → archive mainline with settings centralised', () => {
+test('navigation is goal-driven: today → promotion / anti-smear / evidence, with settings centralised', () => {
   const tabsStart = source.indexOf('const TABS = [');
   const tabsEnd = source.indexOf('];', tabsStart);
   const tabsBlock = source.slice(tabsStart, tabsEnd + 2);
   const ids = [...tabsBlock.matchAll(/id: '([^']+)'/g)].map((match) => match[1]);
-  assert.deepEqual(ids, ['overview', 'launch', 'automations', 'archive', 'settings']);
-  assert.doesNotMatch(tabsBlock, /id: '(browse|penetrate|interact|accounts)'/);
+  assert.deepEqual(ids, ['today', 'promotion', 'cases', 'archive', 'settings']);
+  assert.doesNotMatch(tabsBlock, /id: '(overview|launch|automations|browse|penetrate|interact|accounts)'/);
 
   const appStart = source.indexOf('function App(props)');
   const appEnd = source.indexOf('/* ------------------------------------------------------------------ css */');
   const appBlock = source.slice(appStart, appEnd);
   assert.match(appBlock, /const \[launchMode, setLaunchMode\] = useState\('browse'\)/);
+  assert.match(appBlock, /const \[todayView, setTodayView\] = useState\('dashboard'\)/);
   assert.match(appBlock, /if \(nextTab === 'browse' \|\| nextTab === 'penetrate' \|\| nextTab === 'interact'\)/);
   assert.match(appBlock, /setLaunchMode\(nextTab\);/);
-  assert.match(appBlock, /target = 'launch';/);
+  assert.match(appBlock, /setTodayView\('launch'\);\s*target = 'today';/);
+  assert.match(appBlock, /else if \(nextTab === 'overview' \|\| nextTab === 'today'\) \{\s*setTodayView\('dashboard'\);/);
+  assert.match(appBlock, /else if \(nextTab === 'automations'\) \{\s*target = 'promotion';/);
   assert.match(appBlock, /else if \(nextTab === 'accounts'\) \{\s*target = 'settings';/);
-  assert.match(appBlock, /id: 'wbd-panel-launch'/);
+  assert.match(appBlock, /id: 'wbd-panel-today'/);
+  assert.match(appBlock, /id: 'wbd-panel-promotion'/);
+  assert.match(appBlock, /id: 'wbd-panel-cases'/);
   assert.match(appBlock, /id: 'wbd-panel-settings'/);
-  assert.doesNotMatch(appBlock, /id: 'wbd-panel-browse'|id: 'wbd-panel-penetrate'|id: 'wbd-panel-interact'|id: 'wbd-panel-accounts'/);
+  assert.doesNotMatch(appBlock, /id: 'wbd-panel-launch'|id: 'wbd-panel-overview'|id: 'wbd-panel-browse'|id: 'wbd-panel-penetrate'|id: 'wbd-panel-interact'|id: 'wbd-panel-accounts'/);
   assert.match(appBlock, /const handleLaunchCreated = useCallback/);
-  assert.match(appBlock, /setTimeout\(\(\) => go\('overview'\), 0\)/);
+  assert.match(appBlock, /setTimeout\(\(\) => go\('today'\), 0\)/);
+  assert.match(appBlock, /h\(CasesTab, \{ \.\.\.tabProps, applyState: setState, notify, go \}\)/);
 
   const launchStart = source.indexOf('function LaunchTab(props)');
   const launchEnd = source.indexOf('function SettingsTab(props)');
@@ -170,6 +176,7 @@ test('navigation is a single launch → plan → archive mainline with settings 
   assert.match(launchBlock, /h\(PenetrateTab, props\)/);
   assert.match(launchBlock, /h\(InteractTab, props\)/);
   assert.match(launchBlock, /wbd-launch-mode/);
+  assert.match(launchBlock, /t\('launch_back'\)/);
 
   const settingsEnd = source.indexOf('/* ---------------------------------------------------------- browse tab */');
   const settingsBlock = source.slice(launchEnd, settingsEnd);
@@ -177,17 +184,53 @@ test('navigation is a single launch → plan → archive mainline with settings 
   assert.match(settingsBlock, /settings_fact_scheduler/);
   assert.match(settingsBlock, /settings_fact_accounts/);
   assert.match(settingsBlock, /settings_fact_evidence/);
+  assert.match(settingsBlock, /settings_fact_cases/);
 
-  const overviewStart = source.indexOf('function Overview(props)');
-  const overviewEnd = source.indexOf('/* ------------------------------------------------------- launch & settings */');
-  const overviewBlock = source.slice(overviewStart, overviewEnd);
-  assert.match(overviewBlock, /overview_alert_no_accounts/);
-  assert.match(overviewBlock, /overview_alert_scheduler_down/);
-  assert.match(overviewBlock, /action: \(\) => go\('launch'\)/);
-  assert.match(overviewBlock, /action: \(\) => go\('automations'\)/);
-  assert.match(overviewBlock, /action: \(\) => go\('settings'\)/);
-  assert.match(overviewBlock, /wbd-alert-band/);
-  assert.match(overviewBlock, /wbd-feature-status/);
+  const todayStart = source.indexOf('function TodayTab(props)');
+  const todayEnd = source.indexOf('/* ------------------------------------------------------- launch & settings */');
+  const todayBlock = source.slice(todayStart, todayEnd);
+  assert.match(todayBlock, /overview_alert_no_accounts/);
+  assert.match(todayBlock, /overview_alert_scheduler_down/);
+  assert.match(todayBlock, /overview_alert_blocked/);
+  assert.match(todayBlock, /action: \(\) => go\('promotion'\)/);
+  assert.match(todayBlock, /action: \(\) => go\('cases'\)/);
+  assert.match(todayBlock, /action: \(\) => go\('settings'\)/);
+  assert.match(todayBlock, /today_quick_label/);
+  assert.match(todayBlock, /wbd-case-mini/);
+  assert.match(todayBlock, /wbd-alert-band/);
+  assert.match(todayBlock, /hero_cta_cases/);
+});
+
+test('v1.5 anti-smear workbench and promotion content rotation are present and non-automated', () => {
+  const packStart = source.indexOf('function buildCaseEvidencePack(');
+  const packEnd = source.indexOf('function downloadTextFile(');
+  assert.ok(packStart > 0 && packEnd > packStart);
+  const packBlock = source.slice(packStart, packEnd);
+  assert.match(packBlock, /不构成事实结论或法律意见/);
+  assert.match(packBlock, /不自动发布/);
+  assert.match(packBlock, /来源链接/);
+  assert.match(packBlock, /截图原图/);
+  assert.doesNotMatch(packBlock, /fetch\(|createJobRequest|automationRequest/);
+
+  const casesStart = source.indexOf('function CasesTab(props)');
+  const casesEnd = source.indexOf('/* -------------------------------------------------------- automations tab */');
+  assert.ok(casesStart > 0 && casesEnd > casesStart);
+  const casesBlock = source.slice(casesStart, casesEnd);
+  for (const term of ['caseRequest', 'recordIds', 'evidenceIds', 'case_btn_export', 'downloadTextFile', 'case_claim_label', 'case_facts_label', 'case_response_label', 'case_record_count', 'case_no_links']) {
+    assert.ok(casesBlock.includes(term), `cases tab should contain ${term}`);
+  }
+  assert.match(casesBlock, /caseRequest\(\{ action: 'delete', id: item\.id \}\)/);
+  assert.match(casesBlock, /caseRequest\(payload\)/);
+
+  const autoStart = source.indexOf('function AutomationsTab(props)');
+  const autoEnd = source.indexOf('/* ---------------------------------------------------------- archive tab */');
+  const autoBlock = source.slice(autoStart, autoEnd);
+  assert.match(autoBlock, /parseVariantLines\(snapshot\.postVariants\)/);
+  assert.match(autoBlock, /parseVariantLines\(snapshot\.commentVariants\)/);
+  assert.match(autoBlock, /payload\.variants = variants/);
+  assert.match(autoBlock, /auto_variants_label/);
+  assert.match(autoBlock, /auto_variants_hint/);
+  assert.match(autoBlock, /auto_err_too_many_variants/);
 });
 
 test('factory registers main page, sidebar entry and locale; module mounts cleanly', async () => {

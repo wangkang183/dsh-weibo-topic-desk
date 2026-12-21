@@ -36,12 +36,13 @@ window.__ModuleLoader__.load({
       footer_privacy: '仅保存任务、账号登记、定时配置、可见内容与截图；不保存密码、Cookie 或令牌。',
       copy_path: '复制路径',
 
-      tab_overview: '总览',
-      tab_launch: '发起任务',
+      tab_today: '今日行动台',
+      tab_launch: '发起单次任务',
       tab_browse: '浏览超话',
       tab_penetrate: '内容穿透',
       tab_interact: '发帖互动',
-      tab_automations: '周期计划',
+      tab_promotion: '造势计划',
+      tab_cases: '反黑工作台',
       tab_archive: '证据库',
       tab_settings: '账号与设置',
 
@@ -79,49 +80,55 @@ window.__ModuleLoader__.load({
       resend_confirm_text: '任务仍在等待接单。重新发送会让智能体再次收到同一任务指令；系统会按 jobId 去重，不会重复操作页面或重复互动。确认重发？',
       btn_view_archive: '查看归档',
       hero_cta_launch: '发起单次任务',
-      hero_cta_plan: '管理周期计划',
+      hero_cta_plan: '管理造势计划',
+      hero_cta_cases: '打开反黑工作台',
 
-      kicker: '微博超话 · 一个入口，一条主线',
-      hero_title_a: '先选任务，',
-      hero_title_b: '剩下的交给工作流。',
-      hero_desc: '从现在做一次，到排成周期每天做，再到结果回看——主线只有三步：发起、执行、留档。账号与调度集中在「账号与设置」，不再散落在每个表单里。',
-      flow_title: '主线怎么走',
-      flow_1_title: '发起',
-      flow_1_desc: '发起单次任务，或创建带周期的计划',
-      flow_2_title: '执行',
-      flow_2_desc: '智能体在桌面浏览器操作并核实',
-      flow_3_title: '留档',
-      flow_3_desc: '内容与截图写入证据库，随时回看',
-      flow_note: '公开操作只在明确确认后执行；遇到登录、验证码或风控立即停下',
+      kicker: '微博超话 · 为喜欢的明星造势与反黑',
+      hero_title_a: '造势有节奏，',
+      hero_title_b: '反黑有证据。',
+      hero_desc: '为喜欢的明星积累正向声量：用「造势计划」排好内容与互动；遇到不实信息，用「反黑工作台」整理公开证据、事实核对与澄清口径。所有公开动作仍需你确认，不做批量水军、人肉或恶意举报。',
+      flow_title: '合规边界内的工作流',
+      flow_1_title: '发现与计划',
+      flow_1_desc: '今日行动台看提醒；排好造势内容或建立反黑案件',
+      flow_2_title: '确认与执行',
+      flow_2_desc: '公开动作逐条确认；智能体只在可见页面操作',
+      flow_3_title: '证据与复盘',
+      flow_3_desc: '记录、截图与澄清依据进入证据库或案件',
+      flow_note: '只处理公开内容与具体不实说法；不批量举报、不围攻、不伪造证据',
 
-      feature_1_kicker: '方式 A · 现在做一次',
-      feature_1_title: '单次任务',
-      feature_1_desc: '浏览超话、从评论追到评论者主页，或发微博、点赞、评论。每次只做一件事，提交后交给智能体在当前对话执行。',
-      feature_1_b1: '浏览 / 穿透 / 发帖互动，统一从「发起任务」进入',
-      feature_1_b2: '公开操作逐条确认；页面核实后写入证据库',
-      feature_1_cta: '选择任务类型',
-      feature_2_kicker: '方式 B · 周期内每天做',
-      feature_2_title: '周期计划',
-      feature_2_desc: '给发文、点赞、评论设置任务周期（开始 / 结束日期）与每天时间；周期内由 DSH 每天到点触发，周期结束自动停止。',
-      feature_2_b1: '开始与结束日期都包含；周期外投递会被拒绝',
-      feature_2_b2: '绑定已就绪账号，到点新建会话执行并留档',
-      feature_2_cta: '创建或管理计划',
+      feature_1_kicker: '主线 A · 为自己喜欢的明星造势',
+      feature_1_title: '造势计划',
+      feature_1_desc: '把正向内容排进日历：设置任务周期和每天时间，发布/评论时按日期在主文案与备选文案之间轮换，周期结束自动停止；也可以安排点赞与正常评论维护声量。',
+      feature_1_b1: '主文案 + 最多 4 条备选，按日期轮换',
+      feature_1_b2: '指定已就绪账号，周期内每天执行并留档',
+      feature_1_cta: '管理造势计划',
+      feature_2_kicker: '主线 B · 基于事实的反黑',
+      feature_2_title: '反黑工作台',
+      feature_2_desc: '把不实说法整理成案件：记录对方原话、关键词、事实核对和澄清口径，关联公开截图与内容记录，导出证据包。只整理证据与建议，不自动举报或围攻。',
+      feature_2_b1: '公开内容取证 → 事实核对 → 澄清建议',
+      feature_2_b2: '每案可关联记录与截图，一键导出 Markdown 证据包',
+      feature_2_cta: '打开反黑工作台',
       feature_3_kicker: '运行前提',
       feature_3_title: '账号与设置',
-      feature_3_desc: '在浏览器里自行登录微博，工作台只登记并校验昵称。账号就绪后，发帖互动和周期计划才能安全地指定账号执行。',
+      feature_3_desc: '在浏览器里自行登录微博，工作台只登记并校验昵称。账号就绪后，造势计划和发帖互动才能安全地指定账号执行。',
       feature_3_b1: '登记昵称 → 校验并切换 → 标记就绪',
       feature_3_b2: '查看 DSH 定时服务状态与档案概况，都在设置里',
       feature_3_cta: '打开账号与设置',
       overview_accounts_ready: '就绪账号',
       overview_plans_active: '个计划启用中',
+      overview_cases_open: '个案件待处理',
       overview_scheduler_down: 'DSH 定时服务不可用',
       overview_alert_title: '开始前需要处理',
-      overview_alert_no_accounts: '还没有已就绪的账号。浏览和穿透仍可使用；发帖互动或创建周期计划前，请先到「账号与设置」登记并校验账号。',
-      overview_alert_scheduler_down: 'DSH 定时服务当前不可用，周期计划暂时不能创建、修改或启用；单次任务不受影响。',
-      launch_eyebrow: '发起任务',
-      launch_title: '先选做什么，再填这一次需要的信息',
-      launch_desc: '三类入口归到一处：浏览超话、内容穿透、发帖互动。选定后只显示这类任务需要填写的字段；提交后执行指令会送到当前对话，进度回到「总览」查看。',
+      overview_alert_no_accounts: '还没有已就绪的账号。浏览、穿透与证据整理仍可使用；发帖互动或创建造势计划前，请先到「账号与设置」登记并校验账号。',
+      overview_alert_scheduler_down: 'DSH 定时服务当前不可用，造势计划暂时不能创建、修改或启用；单次任务不受影响。',
+      overview_alert_blocked: '个任务已阻塞或失败，请在运行队列查看原因并重新发起。',
+      launch_title: '临时做一件事？从这里发起单次任务',
+      launch_desc: '咨询、监测或一次互动：选择浏览超话、内容穿透或发帖互动，只填当前需要的信息。周期性的造势请用「造势计划」，长期取证请建「反黑案件」并在这里收集公开内容。',
       launch_mode_hint: '任务类型',
+      launch_back: '返回今日行动台',
+      today_quick_label: '快速发起单次任务',
+      today_cases_title: '反黑待办',
+      today_cases_empty: '当前没有待处理的反黑案件。',
 
       stat_evidence: '已归档截图',
       stat_evidence_sub: '复制进本地归档库',
@@ -249,6 +256,9 @@ window.__ModuleLoader__.load({
       archive_sub_comments: '评论',
       archive_filter_label: '按任务筛选',
       archive_filter_all: '全部任务',
+      archive_case_filter_label: '按案件筛选',
+      archive_case_all: '全部案件',
+      archive_case_none: '未关联案件',
       archive_empty_evidence_title: '还没有归档截图',
       archive_empty_evidence_body: '执行任意浏览、穿透或互动任务后，关键画面会出现在这里。',
       archive_empty_posts_title: '还没有博文记录',
@@ -338,16 +348,16 @@ window.__ModuleLoader__.load({
       interact_account_current: '当前浏览器账号（不自动切换）',
       interact_account_hint: '选择已登记的就绪账号后，智能体会先通过微博的「切换账号」切到该账号并核对昵称；不选则沿用当前浏览器账号。',
 
-      automations_eyebrow: '周期定时',
-      automations_desc: '设定任务周期、每天时间与内容；周期内 DSH 每天到点打开一个新会话，由智能体用 Computer Use 切换指定账号、完成操作并截图回写；周期结束后自动停止投递。同一自动化同一天只创建一条任务；遇到登录、验证码或风控会停下报阻塞。',
-      auto_form_new_title: '新建周期定时',
-      auto_form_edit_title: '编辑周期定时',
+      automations_eyebrow: '造势计划',
+      automations_desc: '把正向内容与互动排进日历：设定任务周期、每天时间与文案，周期内 DSH 每天到点打开新会话，由智能体在可见页面完成发文 / 评论 / 点赞并核实留档。发文与评论可配置备选文案按日期轮换；周期结束自动停止。只做正向表达与正常互动，不批量刷量或围攻。',
+      auto_form_new_title: '新建造势计划',
+      auto_form_edit_title: '编辑造势计划',
       auto_name_label: '任务名称',
       auto_name_ph: '例如：摄影号早安分享 / 每天给晨光博文点赞',
       auto_account_label: '执行账号',
       auto_account_ph: '请选择已就绪账号',
       auto_account_ready_only: '只能选择「已就绪」的账号；每次执行前智能体会在微博页面切到该昵称并核对。',
-      auto_account_none: '还没有已就绪账号。请先到「账号与设置」登记昵称，点「校验并切换」成功后再回来创建周期计划。',
+      auto_account_none: '还没有已就绪账号。请先到「账号与设置」登记昵称，点「校验并切换」成功后再回来创建造势计划。',
       auto_go_accounts: '去账号与设置',
       auto_account_not_ready: '当前选择的账号不是已就绪状态，请重新选择。',
       auto_type_label: '每天做什么',
@@ -358,8 +368,13 @@ window.__ModuleLoader__.load({
       auto_end_date_label: '周期结束',
       auto_period_hint: '按所选时区计算，首尾两天都包含；周期结束后 DSH 不再触发，工作台也会拒绝周期外的投递。',
       auto_period_label: '任务周期',
-      auto_confirm: '我确认授权该账号在任务周期内按以上账号、超话、内容与目标，每天自动执行一次公开操作；周期结束、暂停或删除后停止。',
-      auto_submit_create: '创建周期定时',
+      auto_confirm: '我确认授权该账号在任务周期内按以上账号、超话、正文 / 备选文案、目标与排期，每天自动执行一次公开操作；周期结束、暂停或删除后停止。我确认内容仅用于正向表达和基于事实的沟通，不用于骚扰、围攻或批量恶意举报。',
+      auto_variants_label: '文案轮换（可选）',
+      auto_variants_hint: '每行一条备选文案，最多 4 条；按周期中的日期顺序与主文案轮换（主文案为第 1 条）。不填就每次都使用主文案。',
+      auto_variants_ph: '每行一条备选文案，不要放链接或联系方式',
+      auto_err_variant_too_long: '单条备选文案超过当前类型的字数上限。',
+      auto_err_too_many_variants: '备选文案最多填写 4 条。',
+      auto_submit_create: '创建造势计划',
       auto_submit_edit: '保存修改',
       auto_submitting: '正在保存…',
       auto_cancel_edit: '取消编辑',
@@ -370,15 +385,15 @@ window.__ModuleLoader__.load({
       auto_err_bad_date: '请填写有效日期（YYYY-MM-DD）。',
       auto_err_date_order: '结束日期不能早于开始日期。',
       auto_err_period_past: '结束日期不能早于今天（按所选时区）；请设置更晚的结束日期。',
-      auto_created_toast: '周期定时已创建，DSH 会在周期内按设定时间触发。',
-      auto_updated_toast: '周期定时已保存。',
+      auto_created_toast: '造势计划已创建，DSH 会在周期内按设定时间触发。',
+      auto_updated_toast: '造势计划已保存。',
       auto_toggled_on_toast: '已启用定时任务。',
       auto_toggled_off_toast: '已暂停定时任务。',
       auto_deleted_toast: '定时任务已删除。',
       auto_edit_loaded: '已载入该定时任务，可修改后保存；保存前请重新勾选确认。',
-      auto_empty_title: '还没有周期定时',
-      auto_empty_body: '在左侧设定任务周期、账号、超话、内容/目标与每天时间，周期内到点由 DSH 调度并执行。',
-      auto_list_title: '已保存的定时任务',
+      auto_empty_title: '还没有造势计划',
+      auto_empty_body: '在左侧设定任务周期、账号、超话、内容 / 备选文案、目标与每天时间，周期内到点由 DSH 调度并执行。',
+      auto_list_title: '已保存的造势计划',
       auto_badge_active: '运行中',
       auto_badge_paused: '已暂停',
       auto_badge_upcoming: '待开始',
@@ -401,8 +416,70 @@ window.__ModuleLoader__.load({
       auto_scheduler_missing: 'DSH 定时服务当前不可用，暂时不能创建或修改定时任务；其他功能不受影响。',
       auto_runtime_missing_hint: 'DSH 中的调度记录已不存在，请删除后重新创建。',
       auto_ended_hint: '任务周期已结束；如需继续，请编辑并延长结束日期后保存，或删除后重新创建。',
-      auto_form_note: '调度由 DSH 内置定时服务保存：只在任务周期内每天投递，周期结束自动停止；DSH Host 需要保持运行才会到点投递，如果停机错过多次，恢复后只补最近一次。定时公开动作必须由你明确确认。',
+      auto_form_note: '调度由 DSH 内置定时服务保存：只在任务周期内每天投递，周期结束自动停止；DSH Host 需要保持运行才会到点投递，如果停机错过多次，恢复后只补最近一次。公开动作必须由你明确确认；只做正向表达与基于事实的沟通。',
       auto_edit_not_ready_account: '原账号目前不是已就绪状态，请先到「账号与设置」校验，或改选其他已就绪账号后再保存。',
+
+      cases_eyebrow: '反黑工作台',
+      cases_title: '把不实说法整理成可核对的案件',
+      cases_desc: '只针对具体不实说法收集公开证据：记录原话与关键词，核对事实，写下澄清口径，并关联已有截图与内容记录。工作台只整理证据与建议，不会自动举报、私信或发布回应；公开动作仍需你确认。',
+      cases_go_launch: '去发起取证任务',
+      case_form_new_title: '新建反黑案件',
+      case_form_edit_title: '编辑反黑案件',
+      case_title_label: '案件标题',
+      case_title_ph: '例如：某某不实传言核查',
+      case_category_label: '风险类型',
+      case_severity_label: '严重程度',
+      case_status_label: '处理状态',
+      case_keywords_label: '监测关键词',
+      case_keywords_ph: '例如：许飞, 造谣, 不实',
+      case_keywords_hint: '可选，最多 8 个；用于记录本案要关注的说法，不会自动执行任何操作。',
+      case_claim_label: '被质疑 / 攻击的具体说法',
+      case_claim_ph: '只摘录公开内容中的具体说法，注明来源链接或记录',
+      case_facts_label: '事实核对',
+      case_facts_ph: '哪些能确认、哪些不能确认；引用可靠来源，未核实前不要写成结论',
+      case_response_label: '澄清口径（建议稿）',
+      case_response_ph: '只写基于事实、就事论事的澄清口径；发布前请人工核实',
+      case_records_label: '关联内容记录',
+      case_evidence_label: '关联截图证据',
+      case_records_hint: '展开查看最近记录，可勾选多条',
+      case_evidence_hint: '展开查看最近截图，可勾选多张',
+      case_links_empty: '还没有可关联的内容记录或截图。先到「发起单次任务」做一次取证或浏览任务。',
+      case_form_submit_create: '保存案件',
+      case_form_submit_edit: '保存修改',
+      case_form_submitting: '正在保存…',
+      case_form_cancel: '取消编辑',
+      case_err_need_title: '请填写案件标题。',
+      case_created_toast: '反黑案件已保存。',
+      case_updated_toast: '反黑案件已更新。',
+      case_deleted_toast: '反黑案件已删除。',
+      case_empty_title: '还没有反黑案件',
+      case_empty_body: '在左侧记录一个需要核实的具体说法，保存后关联公开记录与截图，或导出证据包。',
+      case_status_open: '待核实',
+      case_status_verifying: '取证中',
+      case_status_ready: '可回应',
+      case_status_closed: '已处理',
+      case_category_rumor: '谣言 / 不实信息',
+      case_category_misleading: '误导性剪辑 / 断章取义',
+      case_category_harassment: '人身攻击 / 骚扰',
+      case_category_privacy: '隐私 / 人肉',
+      case_category_other: '其他风险',
+      case_severity_high: '高',
+      case_severity_medium: '中',
+      case_severity_low: '低',
+      case_claim_title: '具体说法',
+      case_facts_title: '事实核对',
+      case_response_title: '建议澄清口径',
+      case_evidence_count: '截图',
+      case_record_count: '记录',
+      case_btn_edit: '编辑',
+      case_btn_export: '导出证据包',
+      case_btn_delete: '删除',
+      case_btn_delete_confirm: '确认删除',
+      case_btn_delete_cancel: '取消',
+      case_export_toast: '证据包已开始下载（Markdown 索引，截图原图请从证据库另存）。',
+      case_export_failed: '导出证据包失败，请重试。',
+      case_no_links: '未关联记录或截图',
+      settings_fact_cases: '反黑案件',
     };
 
     const TYPE_META = {
@@ -422,10 +499,28 @@ window.__ModuleLoader__.load({
       cancelled: { labelKey: 'status_cancelled' },
     };
     const INTERACT_TYPES = ['publish', 'like', 'comment'];
+    const CASE_CATEGORIES = [
+      { id: 'rumor', labelKey: 'case_category_rumor' },
+      { id: 'misleading', labelKey: 'case_category_misleading' },
+      { id: 'harassment', labelKey: 'case_category_harassment' },
+      { id: 'privacy', labelKey: 'case_category_privacy' },
+      { id: 'other', labelKey: 'case_category_other' },
+    ];
+    const CASE_SEVERITIES = [
+      { id: 'high', labelKey: 'case_severity_high' },
+      { id: 'medium', labelKey: 'case_severity_medium' },
+      { id: 'low', labelKey: 'case_severity_low' },
+    ];
+    const CASE_STATUSES = [
+      { id: 'open', labelKey: 'case_status_open' },
+      { id: 'verifying', labelKey: 'case_status_verifying' },
+      { id: 'ready', labelKey: 'case_status_ready' },
+      { id: 'closed', labelKey: 'case_status_closed' },
+    ];
     const TABS = [
-      { id: 'overview', labelKey: 'tab_overview', icon: 'spark' },
-      { id: 'launch', labelKey: 'tab_launch', icon: 'grid' },
-      { id: 'automations', labelKey: 'tab_automations', icon: 'calendar' },
+      { id: 'today', labelKey: 'tab_today', icon: 'spark' },
+      { id: 'promotion', labelKey: 'tab_promotion', icon: 'calendar' },
+      { id: 'cases', labelKey: 'tab_cases', icon: 'shield' },
       { id: 'archive', labelKey: 'tab_archive', icon: 'archive' },
       { id: 'settings', labelKey: 'tab_settings', icon: 'user' },
     ];
@@ -458,6 +553,7 @@ window.__ModuleLoader__.load({
       hash: ['M9 4L7.5 20', 'M16.5 4L15 20', 'M4.5 9h15', 'M4 15h15'],
       inbox: ['M4 5h16v14H4z', 'M4 14h5l1.5 2h3L15 14h5'],
       spark: ['M12 3l1.6 5.4L19 10l-5.4 1.6L12 17l-1.6-5.4L5 10l5.4-1.6L12 3Z'],
+      shield: ['M12 3l8 3v6c0 5-3.8 8.2-8 9-4.2-.8-8-4-8-9V6l8-3Z', 'M9 12l2 2 4-4'],
       clock: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z', 'M12 7.5V12l3 1.8'],
       image: ['M4 5h16v14H4z', 'M4 16l5-5 4 4 3-3 4 4', 'M16.5 8.5h.01'],
       grid: ['M4 4h7v7H4z', 'M13 4h7v7h-7z', 'M4 13h7v7H4z', 'M13 13h7v7h-7z'],
@@ -619,6 +715,14 @@ window.__ModuleLoader__.load({
       }));
     }
 
+    async function caseRequest(payload) {
+      return readPayload(await fetch(`${BASE}/cases`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', accept: 'application/json' },
+        body: JSON.stringify(payload),
+      }));
+    }
+
     async function copyText(text) {
       const value = String(text || '');
       try {
@@ -744,11 +848,13 @@ window.__ModuleLoader__.load({
         startDate,
         endDate: addDaysToDate(startDate, 6),
         postText: '',
+        postVariants: '',
         likeUrl: '',
         likeSnippet: '',
         commentUrl: '',
         commentSnippet: '',
         commentText: '',
+        commentVariants: '',
         confirmed: false,
       };
     }
@@ -767,12 +873,41 @@ window.__ModuleLoader__.load({
         startDate,
         endDate: auto.endDate || addDaysToDate(startDate, 6),
         postText: auto.type === 'publish' ? (auto.content || '') : '',
+        postVariants: auto.type === 'publish' ? (Array.isArray(auto.variants) ? auto.variants.join('\n') : '') : '',
         likeUrl: auto.type === 'like' ? (auto.targetUrl || '') : '',
         likeSnippet: auto.type === 'like' ? (auto.expectedSnippet || '') : '',
         commentUrl: auto.type === 'comment' ? (auto.targetUrl || '') : '',
         commentSnippet: auto.type === 'comment' ? (auto.expectedSnippet || '') : '',
         commentText: auto.type === 'comment' ? (auto.content || '') : '',
+        commentVariants: auto.type === 'comment' ? (Array.isArray(auto.variants) ? auto.variants.join('\n') : '') : '',
         confirmed: false,
+      };
+    }
+
+    function parseVariantLines(text) {
+      const result = [];
+      for (const line of String(text || '').split(/\r?\n/)) {
+        const value = line.trim();
+        if (!value) continue;
+        if (!result.includes(value)) result.push(value);
+      }
+      return result;
+    }
+
+    function emptyCaseForm() {
+      return {
+        title: '', category: 'rumor', severity: 'medium', status: 'open', keywords: '',
+        claim: '', facts: '', response: '', recordIds: [], evidenceIds: [],
+      };
+    }
+
+    function caseFormFrom(item) {
+      return {
+        title: item.title || '', category: item.category || 'rumor', severity: item.severity || 'medium',
+        status: item.status || 'open', keywords: Array.isArray(item.keywords) ? item.keywords.join(', ') : '',
+        claim: item.claim || '', facts: item.facts || '', response: item.response || '',
+        recordIds: Array.isArray(item.recordIds) ? item.recordIds.slice() : [],
+        evidenceIds: Array.isArray(item.evidenceIds) ? item.evidenceIds.slice() : [],
       };
     }
 
@@ -978,26 +1113,32 @@ window.__ModuleLoader__.load({
 
     /* ------------------------------------------------------------- overview */
 
-    function Overview(props) {
+    function TodayTab(props) {
       const { state, t, go } = props;
       const stats = state.stats || {};
-      const recent = (state.jobs || []).slice(0, 4);
+      const jobs = state.jobs || [];
+      const recent = jobs.slice(0, 4);
       const accounts = state.accounts || [];
       const readyAccounts = accounts.filter((account) => account.status === 'ready').length;
       const automations = state.automations || [];
       const activePlans = automations.filter((automation) => automation.active && (!automation.runtime || automation.runtime.status === 'active')).length;
+      const cases = state.cases || [];
+      const openCases = cases.filter((item) => item.status !== 'closed');
+      const severityOrder = { high: 0, medium: 1, low: 2 };
+      const sortedOpenCases = openCases.slice().sort((a, b) => (severityOrder[a.severity] ?? 1) - (severityOrder[b.severity] ?? 1));
+      const blockedJobs = jobs.filter((job) => job.status === 'blocked' || job.status === 'failed').length;
       const features = [
         {
-          id: 'launch', num: 'A', icon: 'grid', kicker: t('feature_1_kicker'), title: t('feature_1_title'),
+          id: 'promotion', num: 'A', icon: 'calendar', kicker: t('feature_1_kicker'), title: t('feature_1_title'),
           desc: t('feature_1_desc'), b1: t('feature_1_b1'), b2: t('feature_1_b2'), cta: t('feature_1_cta'),
-          action: () => go('launch'), status: '',
-        },
-        {
-          id: 'automations', num: 'B', icon: 'calendar', kicker: t('feature_2_kicker'), title: t('feature_2_title'),
-          desc: t('feature_2_desc'), b1: t('feature_2_b1'), b2: t('feature_2_b2'), cta: t('feature_2_cta'),
-          action: () => go('automations'),
+          action: () => go('promotion'),
           status: state.schedulerAvailable ? `${activePlans} ${t('overview_plans_active')}` : t('overview_scheduler_down'),
           ok: Boolean(state.schedulerAvailable),
+        },
+        {
+          id: 'cases', num: 'B', icon: 'shield', kicker: t('feature_2_kicker'), title: t('feature_2_title'),
+          desc: t('feature_2_desc'), b1: t('feature_2_b1'), b2: t('feature_2_b2'), cta: t('feature_2_cta'),
+          action: () => go('cases'), status: `${openCases.length} ${t('overview_cases_open')}`, ok: openCases.length === 0,
         },
         {
           id: 'settings', num: 'C', icon: 'user', kicker: t('feature_3_kicker'), title: t('feature_3_title'),
@@ -1005,6 +1146,11 @@ window.__ModuleLoader__.load({
           action: () => go('settings'), status: `${readyAccounts} / ${accounts.length} ${t('overview_accounts_ready')}`,
           ok: readyAccounts > 0,
         },
+      ];
+      const quickLaunch = [
+        { id: 'browse', icon: 'eye', labelKey: 'tab_browse' },
+        { id: 'penetrate', icon: 'scan', labelKey: 'tab_penetrate' },
+        { id: 'interact', icon: 'pen', labelKey: 'tab_interact' },
       ];
       const statCards = [
         { key: 'evidence', icon: 'archive', label: t('stat_evidence'), value: stats.evidence || 0, sub: t('stat_evidence_sub') },
@@ -1025,6 +1171,7 @@ window.__ModuleLoader__.load({
         });
       }
       if (!state.schedulerAvailable) alerts.push({ key: 'scheduler', text: t('overview_alert_scheduler_down') });
+      if (blockedJobs) alerts.push({ key: 'blocked', text: `${blockedJobs} ${t('overview_alert_blocked')}` });
       return h(React.Fragment, null,
         h('section', { className: 'wbd-hero' },
           h('div', { className: 'wbd-hero-copy' },
@@ -1032,10 +1179,12 @@ window.__ModuleLoader__.load({
             h('h2', { className: 'wbd-hero-title' }, t('hero_title_a'), h('br'), h('span', { className: 'wbd-hero-em' }, t('hero_title_b'))),
             h('p', { className: 'wbd-hero-desc' }, t('hero_desc')),
             h('div', { className: 'wbd-hero-actions' },
-              h('button', { type: 'button', className: 'wbd-btn is-primary is-lg', onClick: () => go('browse') },
-                h(Icon, { name: 'grid', size: 15 }), t('hero_cta_launch'), h(Icon, { name: 'arrow', size: 15 })),
-              h('button', { type: 'button', className: 'wbd-btn is-lg', onClick: () => go('automations') },
+              h('button', { type: 'button', className: 'wbd-btn is-primary is-lg', onClick: () => go('launch') },
+                h(Icon, { name: 'pen', size: 15 }), t('hero_cta_launch'), h(Icon, { name: 'arrow', size: 15 })),
+              h('button', { type: 'button', className: 'wbd-btn is-lg', onClick: () => go('promotion') },
                 h(Icon, { name: 'calendar', size: 15 }), t('hero_cta_plan')),
+              h('button', { type: 'button', className: 'wbd-btn is-lg', onClick: () => go('cases') },
+                h(Icon, { name: 'shield', size: 15 }), t('hero_cta_cases')),
             ),
           ),
           h('div', { className: 'wbd-hero-flow' },
@@ -1052,8 +1201,14 @@ window.__ModuleLoader__.load({
             h('div', { className: 'wbd-flow-note' }, h(Icon, { name: 'lock', size: 13 }), t('flow_note')),
           ),
         ),
+        h('div', { className: 'wbd-quick-launch' },
+          h('span', { className: 'wbd-quick-label' }, h(Icon, { name: 'grid', size: 13 }), t('today_quick_label')),
+          quickLaunch.map((item) => h('button', {
+            key: item.id, type: 'button', className: 'wbd-quick-btn', onClick: () => go(item.id),
+          }, h(Icon, { name: item.icon, size: 14 }), t(item.labelKey))),
+        ),
         h('div', { className: 'wbd-feature-grid' },
-          features.map((feature) => h('article', { className: `wbd-feature${feature.id === 'launch' ? ' is-primary' : ''}`, key: feature.id },
+          features.map((feature) => h('article', { className: `wbd-feature${feature.id === 'promotion' ? ' is-primary' : ''}`, key: feature.id },
             h('div', { className: 'wbd-feature-top' },
               h('span', { className: 'wbd-feature-icon' }, h(Icon, { name: feature.icon, size: 19 })),
               h('span', { className: 'wbd-feature-num' }, feature.num),
@@ -1082,6 +1237,33 @@ window.__ModuleLoader__.load({
               ),
             )
           : null,
+        h('section', { className: 'wbd-section wbd-today-cases' },
+          h('div', { className: 'wbd-section-head' },
+            h('div', null, h('h3', null, t('today_cases_title')), h('p', null, `${openCases.length} ${t('overview_cases_open')}`)),
+            h('button', { type: 'button', className: 'wbd-btn is-sm is-quiet', onClick: () => go('cases') },
+              h(Icon, { name: 'shield', size: 13 }), t('feature_2_cta')),
+          ),
+          sortedOpenCases.length
+            ? h('div', { className: 'wbd-case-mini-list' },
+                sortedOpenCases.slice(0, 3).map((item) => {
+                  const category = CASE_CATEGORIES.find((entry) => entry.id === item.category) || CASE_CATEGORIES[0];
+                  const severity = CASE_SEVERITIES.find((entry) => entry.id === item.severity) || CASE_SEVERITIES[1];
+                  const status = CASE_STATUSES.find((entry) => entry.id === item.status) || CASE_STATUSES[0];
+                  return h('button', {
+                    key: item.id, type: 'button', className: 'wbd-case-mini', 'data-severity': item.severity || 'medium',
+                    onClick: () => go('cases'),
+                  },
+                    h('span', { className: 'wbd-case-mini-top' },
+                      h('span', { className: 'wbd-case-mini-title' }, item.title),
+                      h('span', { className: 'wbd-case-mini-badge' }, `${t('case_severity_label')} ${t(severity.labelKey)}`),
+                    ),
+                    h('span', { className: 'wbd-case-mini-meta' }, `${t(category.labelKey)} · ${t(status.labelKey)} · ${t('case_evidence_count')} ${(item.evidenceIds || []).length} · ${t('case_record_count')} ${(item.recordIds || []).length}`),
+                    item.claim ? h('span', { className: 'wbd-case-mini-claim' }, item.claim) : null,
+                  );
+                }),
+              )
+            : h('div', { className: 'wbd-case-mini-empty' }, h(Icon, { name: 'check', size: 14 }), h('span', null, t('today_cases_empty'))),
+        ),
         h('div', { className: 'wbd-stat-grid' },
           statCards.map((card) => h('div', { className: 'wbd-stat', key: card.key },
             h('div', { className: 'wbd-stat-head' }, h(Icon, { name: card.icon, size: 14 }), h('span', null, card.label)),
@@ -1117,9 +1299,11 @@ window.__ModuleLoader__.load({
         { id: 'interact', labelKey: 'tab_interact', icon: 'pen' },
       ];
       return h('div', { className: 'wbd-launch' },
+        h('button', { type: 'button', className: 'wbd-back-btn', onClick: props.onBack },
+          h(Icon, { name: 'arrow', size: 13 }), t('launch_back')),
         h('section', { className: 'wbd-launch-head' },
           h('div', { className: 'wbd-launch-copy' },
-            h('span', { className: 'wbd-eyebrow' }, t('launch_eyebrow')),
+            h('span', { className: 'wbd-eyebrow' }, t('tab_launch')),
             h('h2', null, t('launch_title')),
             h('p', null, t('launch_desc')),
           ),
@@ -1153,6 +1337,7 @@ window.__ModuleLoader__.load({
           ok: Boolean(state.schedulerAvailable),
         },
         { key: 'evidence', label: t('settings_fact_evidence'), value: String((state.stats && state.stats.evidence) || 0), ok: null },
+        { key: 'cases', label: t('settings_fact_cases'), value: String((state.stats && state.stats.cases) || 0), ok: null },
       ];
       return h('div', { className: 'wbd-settings' },
         h('section', { className: 'wbd-settings-band' },
@@ -1873,6 +2058,344 @@ window.__ModuleLoader__.load({
       );
     }
 
+    /* ---------------------------------------------------------- cases tab */
+
+    function caseLabel(list, id, t) {
+      const entry = list.find((item) => item.id === id) || list[0];
+      return t(entry.labelKey);
+    }
+
+    function recordKindLabel(kind, t) {
+      if (kind === 'profile_post') return t('record_kind_profile_post');
+      if (kind === 'comment') return t('count_comments');
+      return t('count_posts');
+    }
+
+    function buildCaseEvidencePack(item, evidenceList, postsList, commentsList, t) {
+      const evidenceById = new Map((evidenceList || []).map((entry) => [entry.id, entry]));
+      const recordById = new Map([...(postsList || []), ...(commentsList || [])].map((entry) => [entry.id, entry]));
+      const linkedEvidence = (item.evidenceIds || []).map((id) => evidenceById.get(id)).filter(Boolean);
+      const linkedRecords = (item.recordIds || []).map((id) => recordById.get(id)).filter(Boolean);
+      const lines = [];
+      lines.push(`# 反黑证据包 · ${item.title}`);
+      lines.push('');
+      lines.push(`- 案件 ID：${item.id}`);
+      lines.push(`- 生成时间：${new Date().toLocaleString('zh-CN', { hour12: false })}`);
+      lines.push(`- 风险类型：${caseLabel(CASE_CATEGORIES, item.category, t)}`);
+      lines.push(`- 严重程度：${t('case_severity_label')} ${caseLabel(CASE_SEVERITIES, item.severity, t)}`);
+      lines.push(`- 处理状态：${caseLabel(CASE_STATUSES, item.status, t)}`);
+      lines.push(`- 关键词：${(item.keywords || []).join('、') || '未填写'}`);
+      lines.push('');
+      lines.push('> 本文件只整理公开页面可见内容与用户填写的核对意见，不构成事实结论或法律意见；公开回应、举报或发布前请人工复核，附上原始截图与来源链接。');
+      lines.push('');
+      lines.push('## 被质疑 / 攻击的具体说法');
+      lines.push('');
+      lines.push(item.claim || '（未填写）');
+      lines.push('');
+      lines.push('## 事实核对');
+      lines.push('');
+      lines.push(item.facts || '（未填写）');
+      lines.push('');
+      lines.push('## 建议澄清口径（需人工核实后使用，不自动发布）');
+      lines.push('');
+      lines.push(item.response || '（未填写）');
+      lines.push('');
+      lines.push(`## 关联内容记录（${linkedRecords.length}）`);
+      lines.push('');
+      if (!linkedRecords.length) lines.push('（未关联）');
+      for (const record of linkedRecords) {
+        const source = record.url || record.parentPostUrl || record.authorProfileUrl || '';
+        lines.push(`### [${recordKindLabel(record.kind, t)}] ${record.id} · ${record.author || '未知作者'}`);
+        lines.push('');
+        if (record.publishedAt) lines.push(`- 发布时间：${record.publishedAt}`);
+        if (record.stats) lines.push(`- 页面互动：${record.stats}`);
+        if (source) lines.push(`- 来源链接：${source}`);
+        if ((record.matchedKeywords || []).length) lines.push(`- 命中关键词：${record.matchedKeywords.join('、')}`);
+        if ((record.matchedSentiments || []).length) lines.push(`- 标注情感倾向：${record.matchedSentiments.join('、')}`);
+        lines.push('');
+        lines.push('> ' + String(record.text || '').replace(/\n/g, '\n> '));
+        lines.push('');
+      }
+      lines.push(`## 关联截图证据（${linkedEvidence.length}）`);
+      lines.push('');
+      if (!linkedEvidence.length) lines.push('（未关联）');
+      for (const evidence of linkedEvidence) {
+        lines.push(`- **${evidence.title || evidence.id}**（${evidence.id}）`);
+        if (evidence.excerpt) lines.push(`  - 画面摘录：${evidence.excerpt}`);
+        if (evidence.url) lines.push(`  - 来源页面：${evidence.url}`);
+        lines.push('  - 截图原图：请从工作台「证据库」按证据 ID 另存，并作为附件随本文件人工提交。');
+      }
+      lines.push('');
+      lines.push('---');
+      lines.push('导出方式：工作台本地 Markdown 索引；未自动提交给任何平台，也未自动发布。');
+      return lines.join('\n');
+    }
+
+    function downloadTextFile(filename, content) {
+      const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = filename;
+      anchor.style.display = 'none';
+      document.body.appendChild(anchor);
+      anchor.click();
+      document.body.removeChild(anchor);
+      setTimeout(() => URL.revokeObjectURL(url), 500);
+    }
+
+    function CasesTab(props) {
+      const { state, t } = props;
+      const cases = state.cases || [];
+      const evidence = state.evidence || [];
+      const records = [...(state.posts || []), ...(state.comments || [])]
+        .slice().sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+      const recordMap = new Map(records.map((entry) => [entry.id, entry]));
+      const evidenceMap = new Map(evidence.map((entry) => [entry.id, entry]));
+      const [form, setForm] = useState(() => emptyCaseForm());
+      const [editingId, setEditingId] = useState('');
+      const [busy, setBusy] = useState(false);
+      const [error, setError] = useState('');
+      const [notice, setNotice] = useState('');
+      const [rowBusy, setRowBusy] = useState('');
+      const [rowError, setRowError] = useState({ id: '', message: '' });
+      const [deleteId, setDeleteId] = useState('');
+
+      const setField = (key, value) => {
+        setForm((prev) => ({ ...prev, [key]: value }));
+        setError('');
+        setNotice('');
+      };
+      const fieldHandler = (key) => (event) => setField(key, event.target.value);
+      const toggleLink = (key, id) => {
+        setForm((prev) => ({
+          ...prev,
+          [key]: prev[key].includes(id) ? prev[key].filter((item) => item !== id) : [...prev[key], id],
+        }));
+        setError('');
+        setNotice('');
+      };
+      const resetForm = () => {
+        setEditingId('');
+        setForm(emptyCaseForm());
+        setError('');
+        setNotice('');
+      };
+      const startEdit = (item) => {
+        if (busy) return;
+        setEditingId(item.id);
+        setForm(caseFormFrom(item));
+        setError('');
+        setNotice('');
+        setRowError({ id: '', message: '' });
+        setDeleteId('');
+      };
+      const submit = async (event) => {
+        if (event && event.preventDefault) event.preventDefault();
+        if (busy) return;
+        const snapshot = { ...form, recordIds: form.recordIds.slice(), evidenceIds: form.evidenceIds.slice() };
+        if (!String(snapshot.title || '').trim()) { setError(t('case_err_need_title')); return; }
+        const payload = {
+          action: editingId ? 'update' : 'create',
+          ...(editingId ? { id: editingId } : {}),
+          title: snapshot.title.trim(),
+          category: snapshot.category,
+          severity: snapshot.severity,
+          status: snapshot.status,
+          keywords: snapshot.keywords,
+          claim: snapshot.claim,
+          facts: snapshot.facts,
+          response: snapshot.response,
+          recordIds: snapshot.recordIds,
+          evidenceIds: snapshot.evidenceIds,
+        };
+        setBusy(true);
+        setError('');
+        try {
+          const data = await caseRequest(payload);
+          if (data.state) props.applyState(data.state);
+          props.notify(editingId ? t('case_updated_toast') : t('case_created_toast'), 'success');
+          resetForm();
+        } catch (err) {
+          setError((err && err.message) || '保存反黑案件失败');
+        } finally {
+          setBusy(false);
+        }
+      };
+      const removeCase = async (item) => {
+        if (rowBusy) return;
+        setRowBusy(item.id);
+        setRowError({ id: '', message: '' });
+        try {
+          const data = await caseRequest({ action: 'delete', id: item.id });
+          if (data.state) props.applyState(data.state);
+          props.notify(t('case_deleted_toast'), 'success');
+          setDeleteId('');
+          if (editingId === item.id) resetForm();
+        } catch (err) {
+          setRowError({ id: item.id, message: (err && err.message) || '删除反黑案件失败' });
+        } finally {
+          setRowBusy('');
+        }
+      };
+      const exportCase = (item) => {
+        try {
+          const markdown = buildCaseEvidencePack(item, evidence, state.posts || [], state.comments || [], t);
+          downloadTextFile(`weibo-evidence-${item.id}.md`, markdown);
+          props.notify(t('case_export_toast'), 'success');
+        } catch (err) {
+          props.notify(`${t('case_export_failed')}：${(err && err.message) || ''}`, 'error');
+        }
+      };
+
+      const categoryOptions = CASE_CATEGORIES.map((entry) => h('option', { key: entry.id, value: entry.id }, t(entry.labelKey)));
+      const severityOptions = CASE_SEVERITIES.map((entry) => h('option', { key: entry.id, value: entry.id }, `${t('case_severity_label')} · ${t(entry.labelKey)}`));
+      const statusOptions = CASE_STATUSES.map((entry) => h('option', { key: entry.id, value: entry.id }, t(entry.labelKey)));
+
+      const renderCase = (item) => {
+        const category = CASE_CATEGORIES.find((entry) => entry.id === item.category) || CASE_CATEGORIES[0];
+        const severity = CASE_SEVERITIES.find((entry) => entry.id === item.severity) || CASE_SEVERITIES[1];
+        const status = CASE_STATUSES.find((entry) => entry.id === item.status) || CASE_STATUSES[0];
+        const linkedEvidence = (item.evidenceIds || []).map((id) => evidenceMap.get(id)).filter(Boolean);
+        const linkedRecords = (item.recordIds || []).map((id) => recordMap.get(id)).filter(Boolean);
+        const busyRow = rowBusy === item.id;
+        return h('article', { className: 'wbd-case-card', key: item.id, 'data-status': item.status, 'data-severity': item.severity },
+          h('div', { className: 'wbd-case-head' },
+            h('div', { className: 'wbd-case-badges' },
+              h('span', { className: 'wbd-case-badge', 'data-kind': 'severity', 'data-value': item.severity }, `${t('case_severity_label')} ${t(severity.labelKey)}`),
+              h('span', { className: 'wbd-case-badge', 'data-kind': 'category' }, t(category.labelKey)),
+              h('span', { className: 'wbd-case-badge', 'data-kind': 'status', 'data-value': item.status }, t(status.labelKey)),
+            ),
+            h('span', { className: 'wbd-case-id' }, item.id),
+          ),
+          h('h4', { className: 'wbd-case-title' }, item.title),
+          item.keywords && item.keywords.length
+            ? h('div', { className: 'wbd-kw-row' }, item.keywords.map((word) => h('span', { className: 'wbd-kw', key: word }, `#${word}`)))
+            : null,
+          item.claim ? h('div', { className: 'wbd-case-block' }, h('span', { className: 'wbd-case-block-label' }, t('case_claim_title')), h('p', null, item.claim)) : null,
+          item.facts ? h('div', { className: 'wbd-case-block' }, h('span', { className: 'wbd-case-block-label' }, t('case_facts_title')), h('p', null, item.facts)) : null,
+          item.response ? h('div', { className: 'wbd-case-block is-response' }, h('span', { className: 'wbd-case-block-label' }, t('case_response_title')), h('p', null, item.response)) : null,
+          (linkedEvidence.length || linkedRecords.length)
+            ? h('div', { className: 'wbd-case-links' },
+                linkedEvidence.length ? h('div', { className: 'wbd-case-evidence' },
+                  linkedEvidence.slice(0, 6).map((entry) => h('a', {
+                    key: entry.id, className: 'wbd-case-evidence-thumb', href: entry.archiveUrl || '#',
+                    target: '_blank', rel: 'noopener noreferrer', title: entry.title || entry.id,
+                  }, h('img', { src: entry.archiveUrl, alt: entry.title || entry.id, loading: 'lazy' }))),
+                ) : null,
+                linkedRecords.length ? h('div', { className: 'wbd-case-record-list' },
+                  linkedRecords.slice(0, 6).map((record) => {
+                    const source = record.url || record.parentPostUrl || record.authorProfileUrl || '';
+                    return h('div', { className: 'wbd-case-record', key: record.id },
+                      h('span', { className: 'wbd-case-record-head' }, `${recordKindLabel(record.kind, t)} · ${record.author || '未知作者'}${record.publishedAt ? ` · ${record.publishedAt}` : ''}`),
+                      h('span', { className: 'wbd-case-record-text' }, String(record.text || '').slice(0, 110)),
+                      source ? h('a', { className: 'wbd-textlink', href: source, target: '_blank', rel: 'noopener noreferrer' }, t('archive_open_link'), h(Icon, { name: 'external', size: 11 })) : null,
+                    );
+                  }),
+                ) : null,
+              )
+            : h('div', { className: 'wbd-case-empty-links' }, t('case_no_links')),
+          rowError.id === item.id ? h('div', { className: 'wbd-form-error', role: 'alert' }, h(Icon, { name: 'alert', size: 13 }), h('span', null, rowError.message)) : null,
+          h('div', { className: 'wbd-case-actions' },
+            h('span', { className: 'wbd-case-counts' }, `${t('case_evidence_count')} ${linkedEvidence.length} · ${t('case_record_count')} ${linkedRecords.length}`),
+            h('span', { className: 'wbd-record-spacer' }),
+            h('button', { type: 'button', className: 'wbd-btn is-sm is-quiet', onClick: () => exportCase(item) },
+              h(Icon, { name: 'archive', size: 13 }), t('case_btn_export')),
+            h('button', { type: 'button', className: 'wbd-btn is-sm is-quiet', disabled: busyRow || busy, onClick: () => startEdit(item) }, t('case_btn_edit')),
+            deleteId === item.id
+              ? h(React.Fragment, null,
+                  h('button', { type: 'button', className: 'wbd-btn is-sm is-danger', disabled: busyRow, onClick: () => removeCase(item) }, t('case_btn_delete_confirm')),
+                  h('button', { type: 'button', className: 'wbd-btn is-sm is-quiet', disabled: busyRow, onClick: () => setDeleteId('') }, t('case_btn_delete_cancel')),
+                )
+              : h('button', { type: 'button', className: 'wbd-btn is-sm is-quiet', disabled: busyRow, onClick: () => { setDeleteId(item.id); setRowError({ id: '', message: '' }); } }, t('case_btn_delete')),
+          ),
+        );
+      };
+
+      return h('div', { className: 'wbd-two' },
+        h('form', { className: 'wbd-card wbd-form-card', onSubmit: submit, noValidate: true },
+          h('div', { className: 'wbd-form-head' },
+            h('span', { className: 'wbd-eyebrow' }, t('cases_eyebrow')),
+            h('h2', null, editingId ? t('case_form_edit_title') : t('case_form_new_title')),
+            h('p', null, t('cases_desc')),
+            h('button', { type: 'button', className: 'wbd-btn is-sm is-quiet', onClick: () => props.go('penetrate') },
+              h(Icon, { name: 'scan', size: 13 }), t('cases_go_launch')),
+          ),
+          h('div', { className: 'wbd-form-body' },
+            notice ? h('div', { className: 'wbd-form-notice' }, h(Icon, { name: 'info', size: 14 }), h('span', null, notice)) : null,
+            h(Field, { label: t('case_title_label') },
+              h('input', { className: 'wbd-input', type: 'text', autoComplete: 'off', maxLength: 120, value: form.title, onChange: fieldHandler('title'), placeholder: t('case_title_ph') }),
+            ),
+            h('div', { className: 'wbd-form-grid is-three' },
+              h(Field, { label: t('case_category_label') },
+                h('select', { className: 'wbd-select', value: form.category, disabled: busy, onChange: fieldHandler('category') }, categoryOptions),
+              ),
+              h(Field, { label: t('case_severity_label') },
+                h('select', { className: 'wbd-select', value: form.severity, disabled: busy, onChange: fieldHandler('severity') }, severityOptions),
+              ),
+              h(Field, { label: t('case_status_label') },
+                h('select', { className: 'wbd-select', value: form.status, disabled: busy, onChange: fieldHandler('status') }, statusOptions),
+              ),
+            ),
+            h(Field, { label: t('case_keywords_label'), optional: t('field_optional'), hint: t('case_keywords_hint') },
+              h('input', { className: 'wbd-input', type: 'text', autoComplete: 'off', value: form.keywords, onChange: fieldHandler('keywords'), placeholder: t('case_keywords_ph') }),
+            ),
+            h(Field, { label: t('case_claim_label') },
+              h('textarea', { className: 'wbd-textarea', rows: 3, maxLength: 1200, value: form.claim, onChange: fieldHandler('claim'), placeholder: t('case_claim_ph') }),
+            ),
+            h(Field, { label: t('case_facts_label') },
+              h('textarea', { className: 'wbd-textarea', rows: 4, maxLength: 4000, value: form.facts, onChange: fieldHandler('facts'), placeholder: t('case_facts_ph') }),
+            ),
+            h(Field, { label: t('case_response_label') },
+              h('textarea', { className: 'wbd-textarea', rows: 3, maxLength: 2000, value: form.response, onChange: fieldHandler('response'), placeholder: t('case_response_ph') }),
+            ),
+            (!records.length && !evidence.length)
+              ? h('div', { className: 'wbd-form-notice is-warn' }, h(Icon, { name: 'info', size: 14 }), h('span', null, t('case_links_empty')))
+              : h(React.Fragment, null,
+                  records.length ? h('div', { className: 'wbd-field' },
+                    h('span', { className: 'wbd-label' }, h('span', null, t('case_records_label')), h('span', { className: 'wbd-optional' }, ` · ${t('case_records_hint')}`)),
+                    h('div', { className: 'wbd-link-picker' },
+                      records.slice(0, 40).map((record) => h('label', { className: 'wbd-link-option', key: record.id },
+                        h('input', { type: 'checkbox', checked: form.recordIds.includes(record.id), onChange: () => toggleLink('recordIds', record.id) }),
+                        h('span', null, `${recordKindLabel(record.kind, t)} · ${record.author || '未知作者'} · ${String(record.text || '').slice(0, 70)}`),
+                      )),
+                    ),
+                  ) : null,
+                  evidence.length ? h('div', { className: 'wbd-field' },
+                    h('span', { className: 'wbd-label' }, h('span', null, t('case_evidence_label')), h('span', { className: 'wbd-optional' }, ` · ${t('case_evidence_hint')}`)),
+                    h('div', { className: 'wbd-link-picker' },
+                      evidence.slice(0, 40).map((item) => h('label', { className: 'wbd-link-option', key: item.id },
+                        h('input', { type: 'checkbox', checked: form.evidenceIds.includes(item.id), onChange: () => toggleLink('evidenceIds', item.id) }),
+                        h('span', null, `${item.id} · ${item.title || '截图'}`),
+                      )),
+                    ),
+                  ) : null,
+                ),
+            error ? h('div', { className: 'wbd-form-error', role: 'alert' }, h(Icon, { name: 'alert', size: 14 }), h('span', null, error)) : null,
+          ),
+          h('div', { className: 'wbd-form-foot' },
+            h('button', { type: 'submit', className: 'wbd-btn is-primary is-lg', disabled: busy },
+              h(Icon, { name: busy ? 'clock' : 'shield', size: 15 }),
+              busy ? t('case_form_submitting') : editingId ? t('case_form_submit_edit') : t('case_form_submit_create'),
+            ),
+            editingId ? h('button', { type: 'button', className: 'wbd-btn is-lg', disabled: busy, onClick: resetForm }, t('case_form_cancel')) : null,
+            h('span', { className: 'wbd-form-foot-hint' }, h(Icon, { name: 'lock', size: 12 }), t('cases_desc')),
+          ),
+        ),
+        h('aside', { className: 'wbd-side-stack' },
+          h('section', { className: 'wbd-side-jobs' },
+            h('div', { className: 'wbd-side-head' },
+              h('h3', null, t('cases_title')),
+              h('span', { className: 'wbd-count-pill' }, String(cases.length)),
+            ),
+            cases.length
+              ? h('div', { className: 'wbd-case-list' }, cases.map(renderCase))
+              : h(EmptyState, { compact: true, icon: 'shield', title: t('case_empty_title'), body: t('case_empty_body') }),
+          ),
+        ),
+      );
+    }
+
     /* -------------------------------------------------------- automations tab */
 
     function AutomationsTab(props) {
@@ -1949,8 +2472,12 @@ window.__ModuleLoader__.load({
         if (snapshot.mode === 'publish') {
           const content = snapshot.postText.trim();
           if (!content) { setError(t('err_need_content')); return; }
+          const variants = parseVariantLines(snapshot.postVariants);
+          if (variants.length > 4) { setError(t('auto_err_too_many_variants')); return; }
+          if (variants.some((item) => item.length > 2000)) { setError(t('auto_err_variant_too_long')); return; }
           if (!snapshot.confirmed) { setError(t('err_need_confirm')); return; }
           payload.content = content;
+          payload.variants = variants;
         } else if (snapshot.mode === 'like') {
           const target = validateTarget(snapshot.likeUrl, t);
           if (target.error) { setError(target.error); return; }
@@ -1962,10 +2489,14 @@ window.__ModuleLoader__.load({
           if (target.error) { setError(target.error); return; }
           const content = snapshot.commentText.trim();
           if (!content) { setError(t('err_need_comment')); return; }
+          const variants = parseVariantLines(snapshot.commentVariants);
+          if (variants.length > 4) { setError(t('auto_err_too_many_variants')); return; }
+          if (variants.some((item) => item.length > 500)) { setError(t('auto_err_variant_too_long')); return; }
           if (!snapshot.confirmed) { setError(t('err_need_confirm')); return; }
           payload.targetUrl = target.targetUrl;
           payload.expectedSnippet = snapshot.commentSnippet.trim();
           payload.content = content;
+          payload.variants = variants;
         }
         setBusy(true);
         setError('');
@@ -2157,11 +2688,16 @@ window.__ModuleLoader__.load({
               ),
             ),
             form.mode === 'publish'
-              ? h(Field, { label: t('interact_post_label') },
+              ? h(React.Fragment, null,
+                  h(Field, { label: t('interact_post_label') },
                   h('textarea', { className: 'wbd-textarea', rows: 5, maxLength: 2000, value: form.postText, onChange: fieldHandler('postText'), placeholder: t('interact_post_ph') }),
                   h('div', { className: 'wbd-textmeta' },
                     h('span', null, t('interact_posted_hint')),
                     h('span', { className: 'wbd-charcount' }, `${form.postText.length} / 2000 ${t('interact_char_count')}`),
+                  ),
+                ),
+                  h(Field, { label: t('auto_variants_label'), optional: t('field_optional'), hint: t('auto_variants_hint') },
+                    h('textarea', { className: 'wbd-textarea', rows: 3, value: form.postVariants, onChange: fieldHandler('postVariants'), placeholder: t('auto_variants_ph') }),
                   ),
                 )
               : null,
@@ -2189,6 +2725,9 @@ window.__ModuleLoader__.load({
                       h('span', null, t('interact_posted_hint')),
                       h('span', { className: 'wbd-charcount' }, `${form.commentText.length} / 500 ${t('interact_char_count')}`),
                     ),
+                  ),
+                  h(Field, { label: t('auto_variants_label'), optional: t('field_optional'), hint: t('auto_variants_hint') },
+                    h('textarea', { className: 'wbd-textarea', rows: 3, value: form.commentVariants, onChange: fieldHandler('commentVariants'), placeholder: t('auto_variants_ph') }),
                   ),
                 )
               : null,
@@ -2281,6 +2820,7 @@ window.__ModuleLoader__.load({
       const { state, t, notify } = props;
       const [sub, setSub] = useState('evidence');
       const [filter, setFilter] = useState('all');
+      const [caseFilter, setCaseFilter] = useState('all');
       const [preview, setPreview] = useState(null);
       const modalRef = useRef(null);
       const closeBtnRef = useRef(null);
@@ -2326,15 +2866,29 @@ window.__ModuleLoader__.load({
       }, [preview]);
 
       const jobs = state.jobs || [];
-      const evidence = (state.evidence || []).filter((item) => filter === 'all' || item.jobId === filter);
-      const posts = (state.posts || []).filter((item) => filter === 'all' || item.jobId === filter);
-      const comments = (state.comments || []).filter((item) => filter === 'all' || item.jobId === filter);
+      const cases = state.cases || [];
+      const selectedCase = cases.find((item) => item.id === caseFilter) || null;
+      const matchesCase = (item, key) => {
+        if (caseFilter === 'all') return true;
+        if (caseFilter === 'none') return !cases.some((caseItem) => (caseItem[key] || []).includes(item.id));
+        return Boolean(selectedCase && (selectedCase[key] || []).includes(item.id));
+      };
+      const evidence = (state.evidence || [])
+        .filter((item) => filter === 'all' || item.jobId === filter)
+        .filter((item) => matchesCase(item, 'evidenceIds'));
+      const posts = (state.posts || [])
+        .filter((item) => filter === 'all' || item.jobId === filter)
+        .filter((item) => matchesCase(item, 'recordIds'));
+      const comments = (state.comments || [])
+        .filter((item) => filter === 'all' || item.jobId === filter)
+        .filter((item) => matchesCase(item, 'recordIds'));
       const subtabs = [
         { id: 'evidence', label: t('archive_sub_evidence'), count: evidence.length, icon: 'image' },
         { id: 'posts', label: t('archive_sub_posts'), count: posts.length, icon: 'eye' },
         { id: 'comments', label: t('archive_sub_comments'), count: comments.length, icon: 'comment' },
       ];
       const filterJob = jobs.find((job) => job.id === filter);
+      const filtersActive = filter !== 'all' || caseFilter !== 'all';
 
       const copyStoredPath = async () => {
         if (!preview) return;
@@ -2347,8 +2901,8 @@ window.__ModuleLoader__.load({
         if (!evidence.length) {
           body = h(EmptyState, {
             icon: 'archive',
-            title: filter === 'all' ? t('archive_empty_evidence_title') : t('archive_empty_filtered'),
-            body: filter === 'all' ? t('archive_empty_evidence_body') : '',
+            title: filtersActive ? t('archive_empty_filtered') : t('archive_empty_evidence_title'),
+            body: filtersActive ? '' : t('archive_empty_evidence_body'),
           });
         } else {
           body = h('div', { className: 'wbd-ev-grid' },
@@ -2384,16 +2938,16 @@ window.__ModuleLoader__.load({
           ? h('div', { className: 'wbd-record-list' }, posts.map((item) => h(ContentCard, { key: item.id, item, kind: item.kind || 'post', t })))
           : h(EmptyState, {
               icon: 'eye',
-              title: filter === 'all' ? t('archive_empty_posts_title') : t('archive_empty_filtered'),
-              body: filter === 'all' ? t('archive_empty_posts_body') : '',
+              title: filtersActive ? t('archive_empty_filtered') : t('archive_empty_posts_title'),
+              body: filtersActive ? '' : t('archive_empty_posts_body'),
             });
       } else {
         body = comments.length
           ? h('div', { className: 'wbd-record-list' }, comments.map((item) => h(ContentCard, { key: item.id, item, kind: 'comment', t })))
           : h(EmptyState, {
               icon: 'comment',
-              title: filter === 'all' ? t('archive_empty_comments_title') : t('archive_empty_filtered'),
-              body: filter === 'all' ? t('archive_empty_comments_body') : '',
+              title: filtersActive ? t('archive_empty_filtered') : t('archive_empty_comments_title'),
+              body: filtersActive ? '' : t('archive_empty_comments_body'),
             });
       }
 
@@ -2404,16 +2958,30 @@ window.__ModuleLoader__.load({
             h('h2', null, t('archive_title')),
             h('p', null, t('archive_desc')),
           ),
-          jobs.length
-            ? h('label', { className: 'wbd-filter' },
-                h('span', { className: 'wbd-filter-label' }, t('archive_filter_label')),
-                h('select', { className: 'wbd-select', value: filter, onChange: (event) => setFilter(event.target.value) },
-                  h('option', { value: 'all' }, t('archive_filter_all')),
-                  jobs.map((job) => {
-                    const meta = TYPE_META[job.type] || TYPE_META.browse;
-                    return h('option', { key: job.id, value: job.id }, `${t(meta.labelKey)} · ${job.topicName || job.topicUrl || ''} · ${job.id}`);
-                  }),
-                ),
+          (jobs.length || cases.length)
+            ? h('div', { className: 'wbd-filter-row' },
+                jobs.length
+                  ? h('label', { className: 'wbd-filter' },
+                      h('span', { className: 'wbd-filter-label' }, t('archive_filter_label')),
+                      h('select', { className: 'wbd-select', value: filter, onChange: (event) => setFilter(event.target.value) },
+                        h('option', { value: 'all' }, t('archive_filter_all')),
+                        jobs.map((job) => {
+                          const meta = TYPE_META[job.type] || TYPE_META.browse;
+                          return h('option', { key: job.id, value: job.id }, `${t(meta.labelKey)} · ${job.topicName || job.topicUrl || ''} · ${job.id}`);
+                        }),
+                      ),
+                    )
+                  : null,
+                cases.length
+                  ? h('label', { className: 'wbd-filter' },
+                      h('span', { className: 'wbd-filter-label' }, t('archive_case_filter_label')),
+                      h('select', { className: 'wbd-select', value: caseFilter, onChange: (event) => setCaseFilter(event.target.value) },
+                        h('option', { value: 'all' }, t('archive_case_all')),
+                        h('option', { value: 'none' }, t('archive_case_none')),
+                        cases.map((item) => h('option', { key: item.id, value: item.id }, `${item.id} · ${item.title}`)),
+                      ),
+                    )
+                  : null,
               )
             : null,
         ),
@@ -2486,7 +3054,8 @@ window.__ModuleLoader__.load({
       const [syncError, setSyncError] = useState('');
       const [syncedAt, setSyncedAt] = useState(null);
       const [reloadKey, setReloadKey] = useState(0);
-      const [tab, setTab] = useState('overview');
+      const [tab, setTab] = useState('today');
+      const [todayView, setTodayView] = useState('dashboard');
       const [launchMode, setLaunchMode] = useState('browse');
       const [toast, setToast] = useState(null);
       const toastTimer = useRef(null);
@@ -2606,7 +3175,16 @@ window.__ModuleLoader__.load({
         let target = nextTab;
         if (nextTab === 'browse' || nextTab === 'penetrate' || nextTab === 'interact') {
           setLaunchMode(nextTab);
-          target = 'launch';
+          setTodayView('launch');
+          target = 'today';
+        } else if (nextTab === 'launch') {
+          setTodayView('launch');
+          target = 'today';
+        } else if (nextTab === 'overview' || nextTab === 'today') {
+          setTodayView('dashboard');
+          target = 'today';
+        } else if (nextTab === 'automations') {
+          target = 'promotion';
         } else if (nextTab === 'accounts') {
           target = 'settings';
         }
@@ -2618,7 +3196,7 @@ window.__ModuleLoader__.load({
 
       const handleLaunchCreated = useCallback(async (data) => {
         const sent = await handleCreated(data);
-        setTimeout(() => go('overview'), 0);
+        setTimeout(() => go('today'), 0);
         return sent;
       }, [handleCreated, go]);
 
@@ -2678,17 +3256,19 @@ window.__ModuleLoader__.load({
             )),
           ),
           h('main', { className: 'wbd-main' },
-            h('div', { className: 'wbd-tabpanel', id: 'wbd-panel-overview', role: 'tabpanel', 'aria-labelledby': 'wbd-tab-overview', hidden: tab !== 'overview' },
-              h(Overview, { ...tabProps, go, onDispatch: handleDispatchJob, onCopy: handleCopyJob }),
+            h('div', { className: 'wbd-tabpanel', id: 'wbd-panel-today', role: 'tabpanel', 'aria-labelledby': 'wbd-tab-today', hidden: tab !== 'today' },
+              todayView === 'launch'
+                ? h(LaunchTab, {
+                    ...tabProps, launchMode, onLaunchMode: setLaunchMode, onCreated: handleLaunchCreated,
+                    onDispatch: handleDispatchJob, onCopy: handleCopyJob, onBack: () => go('today'),
+                  })
+                : h(TodayTab, { ...tabProps, go, onDispatch: handleDispatchJob, onCopy: handleCopyJob }),
             ),
-            h('div', { className: 'wbd-tabpanel', id: 'wbd-panel-launch', role: 'tabpanel', 'aria-labelledby': 'wbd-tab-launch', hidden: tab !== 'launch' },
-              h(LaunchTab, {
-                ...tabProps, launchMode, onLaunchMode: setLaunchMode, onCreated: handleLaunchCreated,
-                onDispatch: handleDispatchJob, onCopy: handleCopyJob,
-              }),
-            ),
-            h('div', { className: 'wbd-tabpanel', id: 'wbd-panel-automations', role: 'tabpanel', 'aria-labelledby': 'wbd-tab-automations', hidden: tab !== 'automations' },
+            h('div', { className: 'wbd-tabpanel', id: 'wbd-panel-promotion', role: 'tabpanel', 'aria-labelledby': 'wbd-tab-promotion', hidden: tab !== 'promotion' },
               h(AutomationsTab, { ...tabProps, applyState: setState, notify, go }),
+            ),
+            h('div', { className: 'wbd-tabpanel', id: 'wbd-panel-cases', role: 'tabpanel', 'aria-labelledby': 'wbd-tab-cases', hidden: tab !== 'cases' },
+              h(CasesTab, { ...tabProps, applyState: setState, notify, go }),
             ),
             h('div', { className: 'wbd-tabpanel', id: 'wbd-panel-archive', role: 'tabpanel', 'aria-labelledby': 'wbd-tab-archive', hidden: tab !== 'archive' },
               h(ArchiveTab, { ...tabProps, notify, onCopy: handleCopyJob }),
@@ -2983,6 +3563,78 @@ window.__ModuleLoader__.load({
 .wbd-settings-fact[data-ok="true"] strong { color: var(--dsw-alias-state-success-primary); }
 .wbd-settings-fact[data-ok="false"] strong { color: var(--dsw-alias-state-warn-primary); }
 
+.wbd-back-btn {
+  display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin-bottom: 10px; padding: 4px 6px;
+  border: 0; border-radius: 7px; background: transparent; color: var(--dsw-alias-label-secondary);
+  font-size: 12.2px; font-weight: 600; cursor: pointer;
+}
+.wbd-back-btn:hover { color: var(--dsw-alias-brand-primary); background: var(--dsw-alias-bg-layer-2); }
+.wbd-back-btn svg { transform: rotate(180deg); }
+.wbd-back-btn:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
+.wbd-quick-launch {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 14px; padding: 11px 14px;
+  border-radius: 14px; border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-1);
+}
+.wbd-quick-label { display: inline-flex; align-items: center; gap: 6px; margin-right: 4px; color: var(--dsw-alias-label-secondary); font-size: 12px; font-weight: 620; }
+.wbd-quick-label svg { color: var(--dsw-alias-brand-primary); }
+.wbd-quick-btn {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 10px; border-radius: 9px;
+  border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-2);
+  color: var(--dsw-alias-label-secondary); font-size: 11.9px; font-weight: 560; cursor: pointer;
+  transition: color .15s ease, border-color .15s ease, background .15s ease;
+}
+.wbd-quick-btn:hover { color: var(--dsw-alias-brand-primary); border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 32%, var(--dsw-alias-border-l1)); background: var(--dsw-alias-bg-layer-1); }
+.wbd-quick-btn:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
+.wbd-case-mini-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.wbd-case-mini {
+  display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 13px 14px; border-radius: 14px;
+  border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-1);
+  color: inherit; text-align: left; cursor: pointer; transition: border-color .15s ease, background .15s ease;
+}
+.wbd-case-mini:hover { border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 35%, var(--dsw-alias-border-l1)); background: var(--dsw-alias-bg-layer-2); }
+.wbd-case-mini:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
+.wbd-case-mini-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.wbd-case-mini-title { min-width: 0; color: var(--dsw-alias-label-primary); font-size: 13.2px; font-weight: 650; line-height: 1.5; overflow-wrap: anywhere; }
+.wbd-case-mini-badge { flex: 0 0 auto; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-secondary); font-size: 10.8px; line-height: 1.55; }
+.wbd-case-mini[data-severity="high"] .wbd-case-mini-badge { color: var(--dsw-alias-state-error-primary); border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 28%, var(--dsw-alias-border-l1)); }
+.wbd-case-mini-meta { color: var(--dsw-alias-label-secondary); font-size: 11.5px; line-height: 1.55; }
+.wbd-case-mini-claim { color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.wbd-case-mini-empty { display: flex; align-items: center; gap: 8px; padding: 14px 16px; border-radius: 14px; border: 1px dashed var(--dsw-alias-border-l1); color: var(--dsw-alias-label-secondary); font-size: 12.5px; line-height: 1.6; }
+.wbd-case-mini-empty svg { flex: 0 0 auto; color: var(--dsw-alias-state-success-primary); }
+.wbd-form-grid.is-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.wbd-link-picker { display: flex; flex-direction: column; gap: 4px; max-height: 190px; overflow: auto; padding: 8px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 10px; background: var(--dsw-alias-bg-layer-2); }
+.wbd-link-option { display: flex; align-items: flex-start; gap: 8px; padding: 4px 5px; border-radius: 7px; color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 1.55; cursor: pointer; }
+.wbd-link-option:hover { background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary); }
+.wbd-link-option input { margin-top: 3px; accent-color: var(--dsw-alias-brand-primary); flex: 0 0 auto; }
+.wbd-link-option span { min-width: 0; overflow-wrap: anywhere; }
+.wbd-case-list { display: flex; flex-direction: column; gap: 12px; }
+.wbd-case-card { display: flex; flex-direction: column; min-width: 0; padding: 16px; border-radius: 16px; border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-1); }
+.wbd-case-head { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.wbd-case-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.wbd-case-badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-secondary); font-size: 11px; line-height: 1.6; }
+.wbd-case-badge[data-kind="severity"][data-value="high"],
+.wbd-case-badge[data-kind="status"][data-value="open"] { color: var(--dsw-alias-state-warn-primary); border-color: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 28%, var(--dsw-alias-border-l1)); background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 6%, var(--dsw-alias-bg-layer-2)); }
+.wbd-case-badge[data-kind="status"][data-value="ready"] { color: var(--dsw-alias-brand-primary); border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 28%, var(--dsw-alias-border-l1)); background: color-mix(in srgb, var(--dsw-alias-brand-primary) 7%, var(--dsw-alias-bg-layer-2)); }
+.wbd-case-badge[data-kind="status"][data-value="closed"] { color: var(--dsw-alias-state-success-primary); border-color: color-mix(in srgb, var(--dsw-alias-state-success-primary) 28%, var(--dsw-alias-border-l1)); background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 7%, var(--dsw-alias-bg-layer-2)); }
+.wbd-case-id { color: var(--dsw-alias-label-secondary); opacity: .76; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; }
+.wbd-case-title { margin-top: 10px; font-size: 15.5px; font-weight: 650; line-height: 1.45; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.wbd-case-block { margin-top: 11px; padding: 10px 11px; border-radius: 10px; border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-2); }
+.wbd-case-block.is-response { border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 24%, var(--dsw-alias-border-l1)); background: color-mix(in srgb, var(--dsw-alias-brand-primary) 5%, var(--dsw-alias-bg-layer-2)); }
+.wbd-case-block-label { display: block; margin-bottom: 4px; color: var(--dsw-alias-label-secondary); font-size: 11.2px; font-weight: 620; letter-spacing: .02em; }
+.wbd-case-block p { color: var(--dsw-alias-label-primary); font-size: 12.6px; line-height: 1.72; white-space: pre-wrap; overflow-wrap: anywhere; }
+.wbd-case-links { display: flex; flex-direction: column; gap: 9px; margin-top: 11px; }
+.wbd-case-evidence { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.wbd-case-evidence-thumb { display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 8px; border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-2); }
+.wbd-case-evidence-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.wbd-case-record-list { display: flex; flex-direction: column; gap: 7px; }
+.wbd-case-record { display: flex; flex-direction: column; gap: 3px; padding: 8px 9px; border-radius: 9px; border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-2); font-size: 11.8px; line-height: 1.55; }
+.wbd-case-record-head { color: var(--dsw-alias-label-secondary); font-size: 11.2px; }
+.wbd-case-record-text { color: var(--dsw-alias-label-primary); overflow-wrap: anywhere; }
+.wbd-case-empty-links { margin-top: 11px; color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 1.6; }
+.wbd-case-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.wbd-case-counts { color: var(--dsw-alias-label-secondary); font-size: 11.5px; }
+.wbd-case-actions .wbd-record-spacer { flex: 1 1 auto; }
+
 .wbd-stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
 .wbd-stat { display: flex; flex-direction: column; padding: 14px 16px 14px; border-radius: 15px; border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-1); min-width: 0; }
 .wbd-stat-head { display: flex; align-items: center; gap: 6px; color: var(--dsw-alias-label-secondary); font-size: 12px; font-weight: 560; }
@@ -3189,6 +3841,8 @@ window.__ModuleLoader__.load({
 .wbd-archive-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px 18px; flex-wrap: wrap; }
 .wbd-archive-head > div { min-width: 0; }
 .wbd-filter { display: flex; flex-direction: column; gap: 5px; min-width: 230px; max-width: 100%; }
+.wbd-filter-row { display: flex; align-items: flex-end; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
+.wbd-filter-row .wbd-filter { min-width: 190px; }
 .wbd-filter-label { color: var(--dsw-alias-label-secondary); font-size: 11.5px; font-weight: 600; }
 .wbd-subtabs { display: flex; gap: 3px; overflow-x: auto; margin-top: 18px; border-bottom: 1px solid var(--dsw-alias-border-l1); }
 .wbd-subtab { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; padding: 9px 12px 10px; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent; border-radius: 8px 8px 0 0; background: transparent; color: var(--dsw-alias-label-secondary); font-size: 13px; font-weight: 560; cursor: pointer; }
@@ -3382,6 +4036,7 @@ window.__ModuleLoader__.load({
   .wbd-hero-flow { max-width: 620px; }
   .wbd-feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .wbd-feature:last-child { grid-column: 1 / -1; min-height: 0; }
+  .wbd-case-mini-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .wbd-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .wbd-two { grid-template-columns: minmax(0, 1fr); }
   .wbd-side-stack { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
@@ -3403,6 +4058,9 @@ window.__ModuleLoader__.load({
   .wbd-form-card { padding: 18px 16px 17px; border-radius: 16px; }
   .wbd-form-head h2, .wbd-archive-head h2 { font-size: 21px; }
   .wbd-form-grid { grid-template-columns: minmax(0, 1fr); }
+  .wbd-form-grid.is-three { grid-template-columns: minmax(0, 1fr); }
+  .wbd-case-mini-list { grid-template-columns: minmax(0, 1fr); }
+  .wbd-case-evidence { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .wbd-side-stack { display: flex; }
   .wbd-side-card { padding: 16px 15px; }
   .wbd-tab { padding: 9px 9px 10px; font-size: 12.8px; }

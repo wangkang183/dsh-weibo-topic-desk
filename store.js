@@ -51,6 +51,23 @@ export const ACCOUNT_STATUS_LABEL = {
   ready: '已就绪',
   expired: '登录失效',
 };
+export const CASE_STATUSES = ['open', 'verifying', 'ready', 'closed'];
+export const CASE_STATUS_LABEL = {
+  open: '待核实',
+  verifying: '取证中',
+  ready: '可回应',
+  closed: '已处理',
+};
+export const CASE_RISK_TYPES = ['rumor', 'misleading', 'harassment', 'privacy', 'other'];
+export const CASE_RISK_LABEL = {
+  rumor: '谣言 / 不实信息',
+  misleading: '误导性剪辑 / 断章取义',
+  harassment: '人身攻击 / 骚扰',
+  privacy: '隐私 / 人肉',
+  other: '其他风险',
+};
+export const CASE_SEVERITIES = ['high', 'medium', 'low'];
+export const CASE_SEVERITY_LABEL = { high: '高', medium: '中', low: '低' };
 
 const DATA_VERSION = 2;
 const MAX_POSTS = 30;
@@ -81,6 +98,7 @@ function asState(value) {
     evidence: Array.isArray(base.evidence) ? base.evidence : [],
     accounts: Array.isArray(base.accounts) ? base.accounts : [],
     automations: Array.isArray(base.automations) ? base.automations : [],
+    cases: Array.isArray(base.cases) ? base.cases : [],
     activity: Array.isArray(base.activity) ? base.activity : [],
   };
   return state;
@@ -188,6 +206,19 @@ export function parseSentiments(value) {
     }
   }
   if (result.length > 8) throw new Error('情感倾向最多 8 个');
+  return result;
+}
+
+function normalizeVariants(value, maxLength, label) {
+  const entries = Array.isArray(value) ? value : String(value === null || value === undefined ? '' : value).split(/\r?\n/);
+  const result = [];
+  for (const entry of entries) {
+    const text = clean(entry);
+    if (!text) continue;
+    if (text.length > maxLength) throw new Error(`单条${label}不能超过 ${maxLength} 个字符`);
+    if (!result.includes(text)) result.push(text);
+  }
+  if (result.length > 4) throw new Error(`${label}最多填写 4 条备选（加主文案共 5 条轮换）`);
   return result;
 }
 
@@ -457,6 +488,23 @@ export function automationPeriodState(automation, now = new Date()) {
   return 'active';
 }
 
+export function contentForAutomationOccurrence(automation, occurrenceAt) {
+  const pool = [automation.content || '', ...(Array.isArray(automation.variants) ? automation.variants : [])]
+    .map(clean).filter(Boolean);
+  if (!pool.length) return clean(automation.content);
+  if (!automation.startDate || !automation.timeZone) return pool[0];
+  let occurrenceDay;
+  try {
+    occurrenceDay = localDateInZone(automation.timeZone, new Date(occurrenceAt));
+  } catch {
+    return pool[0];
+  }
+  const [startYear, startMonth, startDay] = automation.startDate.split('-').map(Number);
+  const [year, month, day] = occurrenceDay.split('-').map(Number);
+  const offset = Math.round((Date.UTC(year, month - 1, day) - Date.UTC(startYear, startMonth - 1, startDay)) / 86400000);
+  return pool[((offset % pool.length) + pool.length) % pool.length];
+}
+
 export function normalizeOccurrenceAt(value) {
   const text = clean(value);
   if (!text) {
@@ -596,6 +644,8 @@ export function createWeiboStore(options = {}) {
       accountsReady: state.accounts.filter((account) => account.status === 'ready').length,
       automations: state.automations.length,
       automationsActive: state.automations.filter((automation) => automation.active).length,
+      cases: state.cases.length,
+      casesOpen: state.cases.filter((item) => item.status !== 'closed').length,
     };
     return {
       ...state,
@@ -1283,6 +1333,7 @@ export function createWeiboStore(options = {}) {
       active: existing ? existing.active !== false : true,
       confirmed: true,
       content: '',
+      variants: [],
       targetUrl: '',
       expectedSnippet: '',
       createdAt: existing ? existing.createdAt : at,
@@ -1290,6 +1341,10 @@ export function createWeiboStore(options = {}) {
     };
     if (type === 'publish') {
       record.content = textField(input.content, '微博正文', { required: true, max: 2000 });
+      record.variants = normalizeVariants(
+        input.variants !== undefined ? input.variants : (existing && existing.variants),
+        2000, '备选微博正文',
+      );
     } else if (type === 'like') {
       record.targetUrl = weiboUrlField(input.targetUrl, '目标博文链接', { required: true });
       record.expectedSnippet = textField(input.expectedSnippet, '预期内容片段', { max: 200 });
@@ -1297,6 +1352,10 @@ export function createWeiboStore(options = {}) {
       record.targetUrl = weiboUrlField(input.targetUrl, '目标博文链接', { required: true });
       record.expectedSnippet = textField(input.expectedSnippet, '预期内容片段', { max: 200 });
       record.content = textField(input.content, '评论正文', { required: true, max: 500 });
+      record.variants = normalizeVariants(
+        input.variants !== undefined ? input.variants : (existing && existing.variants),
+        500, '备选评论正文',
+      );
     }
     return record;
   }
@@ -1407,7 +1466,7 @@ export function createWeiboStore(options = {}) {
     }
     if (!automation.active) throw new Error(`定时任务「${automation.title}」已暂停，不能运行`);
     if (!automation.startDate || !automation.endDate) {
-      throw new Error('该定时任务还没有设置任务周期，请到「定时」编辑并保存后再执行');
+      throw new Error('该定时任务还没有设置任务周期，请到「周期计划」编辑并保存后再执行');
     }
     const occurrenceDay = localDateInZone(automation.timeZone, new Date(occurrenceAt));
     if (occurrenceDay < automation.startDate || occurrenceDay > automation.endDate) {
@@ -1425,14 +1484,14 @@ export function createWeiboStore(options = {}) {
       confirmed: true,
     };
     if (automation.type === 'publish') {
-      payload.content = automation.content;
+      payload.content = contentForAutomationOccurrence(automation, occurrenceAt);
     } else if (automation.type === 'like') {
       payload.targetUrl = automation.targetUrl;
       payload.expectedSnippet = automation.expectedSnippet;
     } else {
       payload.targetUrl = automation.targetUrl;
       payload.expectedSnippet = automation.expectedSnippet;
-      payload.content = automation.content;
+      payload.content = contentForAutomationOccurrence(automation, occurrenceAt);
     }
     const created = createJobWithOptions(payload, { automationId: automation.id, occurrenceAt });
     return {
@@ -1443,6 +1502,98 @@ export function createWeiboStore(options = {}) {
       prompt: created.job.prompt,
       message: '已按这次调度创建任务；请立即执行返回的 prompt。',
     };
+  }
+
+  /* ------------------------------------------------------------ risk cases */
+
+  function normalizeCase(state, input = {}, existing = null) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('反黑案件参数必须是对象');
+    const merged = existing ? { ...existing, ...input } : input;
+    const title = textField(merged.title, '案件标题', { required: true, max: 120 });
+    const category = clean(merged.category) || 'rumor';
+    if (!CASE_RISK_TYPES.includes(category)) throw new Error('风险类型无效');
+    const severity = clean(merged.severity) || 'medium';
+    if (!CASE_SEVERITIES.includes(severity)) throw new Error('严重程度只能是 high、medium 或 low');
+    const status = clean(merged.status) || 'open';
+    if (!CASE_STATUSES.includes(status)) throw new Error('案件状态无效');
+    const keywords = parseKeywords(merged.keywords || []);
+    const claim = textField(merged.claim, '被质疑/攻击的具体说法', { max: 1200 });
+    const facts = textField(merged.facts, '事实核对', { max: 4000 });
+    const response = textField(merged.response, '澄清口径', { max: 2000 });
+    const recordIds = [];
+    for (const raw of Array.isArray(merged.recordIds) ? merged.recordIds : []) {
+      const id = clean(raw);
+      if (!id || recordIds.includes(id)) continue;
+      const exists = state.posts.some((item) => item.id === id) || state.comments.some((item) => item.id === id);
+      if (!exists) throw new Error(`关联内容记录不存在：${id}`);
+      recordIds.push(id);
+    }
+    if (recordIds.length > 100) throw new Error('单个案件最多关联 100 条内容记录');
+    const evidenceIds = [];
+    for (const raw of Array.isArray(merged.evidenceIds) ? merged.evidenceIds : []) {
+      const id = clean(raw);
+      if (!id || evidenceIds.includes(id)) continue;
+      if (!state.evidence.some((item) => item.id === id)) throw new Error(`关联截图不存在：${id}`);
+      evidenceIds.push(id);
+    }
+    if (evidenceIds.length > 100) throw new Error('单个案件最多关联 100 张截图');
+    const at = nowIso();
+    return {
+      title,
+      category,
+      severity,
+      status,
+      keywords,
+      claim,
+      facts,
+      response,
+      recordIds,
+      evidenceIds,
+      createdAt: existing ? existing.createdAt : at,
+      updatedAt: at,
+    };
+  }
+
+  function getCase(input) {
+    const state = loadState();
+    const id = clean(typeof input === 'string' ? input : (input && input.id));
+    const caseItem = state.cases.find((item) => item.id === id);
+    if (!caseItem) throw new Error(`找不到反黑案件：${id}`);
+    return { case: clone(caseItem) };
+  }
+
+  function createCase(input = {}) {
+    const state = loadState();
+    const normalized = normalizeCase(state, input, null);
+    const id = newId(state, 'CS');
+    const caseItem = { id, ...normalized };
+    state.cases.unshift(caseItem);
+    pushActivity(state, { kind: 'case', text: `新建反黑案件：${caseItem.title}` });
+    saveState(state);
+    return { case: clone(caseItem) };
+  }
+
+  function updateCase(input = {}) {
+    const state = loadState();
+    const id = clean(input.id);
+    const existing = state.cases.find((item) => item.id === id);
+    if (!existing) throw new Error(`找不到反黑案件：${id}`);
+    const normalized = normalizeCase(state, input, existing);
+    Object.assign(existing, normalized);
+    pushActivity(state, { kind: 'case', text: `更新反黑案件：${existing.title}（${CASE_STATUS_LABEL[existing.status] || existing.status}）` });
+    saveState(state);
+    return { case: clone(existing) };
+  }
+
+  function deleteCase(input = {}) {
+    const state = loadState();
+    const id = clean(typeof input === 'string' ? input : (input && input.id));
+    const existing = state.cases.find((item) => item.id === id);
+    if (!existing) throw new Error(`找不到反黑案件：${id}`);
+    state.cases = state.cases.filter((item) => item.id !== existing.id);
+    pushActivity(state, { kind: 'case', text: `删除反黑案件：${existing.title}` });
+    saveState(state);
+    return { deleted: true, id: existing.id };
   }
 
   function getEvidenceFile(evidenceId) {
@@ -1486,6 +1637,10 @@ export function createWeiboStore(options = {}) {
     removeAutomation,
     findAutomationJobForOccurrence,
     runAutomation,
+    getCase,
+    createCase,
+    updateCase,
+    deleteCase,
     getEvidenceFile,
   };
 }

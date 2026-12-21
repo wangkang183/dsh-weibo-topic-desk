@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { apply } from '../index.js';
 
-test('host apply registers six auth-required routes, nine tools and a prompt section', () => {
+test('host apply registers seven auth-required routes, nine tools and a prompt section', () => {
   const routes = [];
   const tools = [];
   const sections = [];
@@ -52,7 +52,7 @@ test('host apply registers six auth-required routes, nine tools and a prompt sec
   };
   apply(ctx);
   assert.deepEqual(routes.map((route) => route.path), [
-    '/weibo-desk/state', '/weibo-desk/jobs', '/weibo-desk/dispatched', '/weibo-desk/accounts', '/weibo-desk/automations', '/weibo-desk/file',
+    '/weibo-desk/state', '/weibo-desk/jobs', '/weibo-desk/dispatched', '/weibo-desk/accounts', '/weibo-desk/automations', '/weibo-desk/cases', '/weibo-desk/file',
   ]);
   assert.ok(routes.every((route) => route.kind === 'exact' && route.auth === 'required'));
   assert.ok(routes.every((route) => typeof route.handler === 'function'));
@@ -106,7 +106,7 @@ test('state route rejects non-GET and jobs route rejects non-POST', async () => 
   await dispatchRoute.handler({ method: 'GET', url: '/weibo-desk/dispatched' }, res);
   assert.equal(res.result.status, 405);
 
-  for (const path of ['/weibo-desk/accounts', '/weibo-desk/automations']) {
+  for (const path of ['/weibo-desk/accounts', '/weibo-desk/automations', '/weibo-desk/cases']) {
     const route = routes.find((item) => item.path === path);
     res = response();
     await route.handler({ method: 'GET', url: path }, res);

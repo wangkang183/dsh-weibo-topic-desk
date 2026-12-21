@@ -558,3 +558,61 @@ test('agent tools are registered with consistent behavior', async () => {
     cleanup();
   }
 });
+
+test('anti-smear cases: private evidence workspace with validation, links and lifecycle', () => {
+  const { root, store, cleanup } = tempStore();
+  try {
+    const job = store.createJob({ type: 'browse', topicName: '摄影', maxPosts: 2 }).job;
+    store.updateJob({ jobId: job.id, status: 'running' });
+    const post = store.recordContent({ jobId: job.id, kind: 'post', text: '公开可见的一条不实说法', author: '某账号', url: 'https://weibo.com/123/POST1' }).record;
+    const png = join(root, 'case-shot.png');
+    writeFileSync(png, pngBytes());
+    const evidence = store.archiveEvidence({ jobId: job.id, filePath: png, title: '公开页面截图', url: 'https://weibo.com/123/POST1' }).evidence;
+
+    assert.throws(() => store.createCase({ title: '' }), /案件标题不能为空/);
+    assert.throws(
+      () => store.createCase({ title: '不存在证据', recordIds: ['P-NOPE'] }),
+      /关联内容记录不存在/,
+    );
+    assert.throws(
+      () => store.createCase({ title: '不存在截图', evidenceIds: ['EV-NOPE'] }),
+      /关联截图不存在/,
+    );
+    assert.throws(() => store.createCase({ title: '非法类型', category: 'spam' }), /风险类型无效/);
+
+    const created = store.createCase({
+      title: '不实传言核查', category: 'rumor', severity: 'high', status: 'open',
+      keywords: '谣言, 不实', claim: '某账号公开声称未经证实的说法。',
+      facts: '已核对公开来源；待补充原始链接与时间线。',
+      response: '只就事论事澄清，不攻击个人；发布前人工确认。',
+      recordIds: [post.id], evidenceIds: [evidence.id],
+    }).case;
+    assert.match(created.id, /^CS-[0-9A-F]{6}$/);
+    assert.equal(created.recordIds[0], post.id);
+    assert.equal(created.evidenceIds[0], evidence.id);
+    assert.equal(created.status, 'open');
+    assert.equal(created.createdAt, created.updatedAt);
+    assert.equal(store.getCase(created.id).case.title, '不实传言核查');
+    let view = store.viewState();
+    assert.equal(view.cases.length, 1);
+    assert.equal(view.stats.cases, 1);
+    assert.equal(view.stats.casesOpen, 1);
+    assert.equal(view.cases[0].response, created.response);
+
+    const updated = store.updateCase({
+      id: created.id, status: 'closed', facts: '已完成核对并留存公开来源。',
+    }).case;
+    assert.equal(updated.status, 'closed');
+    assert.equal(updated.title, '不实传言核查');
+    assert.deepEqual(updated.keywords, ['谣言', '不实']);
+    assert.equal(updated.recordIds[0], post.id);
+    assert.equal(updated.createdAt, created.createdAt);
+    assert.equal(store.viewState().stats.casesOpen, 0);
+
+    assert.equal(store.deleteCase(created.id).deleted, true);
+    assert.equal(store.viewState().cases.length, 0);
+    assert.throws(() => store.getCase(created.id), /找不到反黑案件/);
+  } finally {
+    cleanup();
+  }
+});

@@ -500,6 +500,52 @@ test('daily run: occurrence-bound dedupe, stale occurrence rejection, ready-acco
   }
 });
 
+test('promotion content variants rotate by local date, with validation', async () => {
+  const { store, cleanup } = tempEnv();
+  try {
+    const account = readyAccount(store);
+    const schedule = fakeSchedule();
+    const manager = createAutomationManager({ store, getSchedule: () => schedule, getWorkspace: () => '' });
+    const { automation } = await manager.create({
+      type: 'publish', accountId: account.id, title: '造势文案轮换', topicName: '摄影',
+      content: '主文案：今天的舞台值得期待。', variants: ['备选一：把期待写进每一次应援。', '备选二：正向安利，从一首歌开始。'],
+      time: '09:00', timeZone: 'Asia/Shanghai', ...TEST_PERIOD, confirmed: true,
+    });
+    assert.deepEqual(automation.variants, ['备选一：把期待写进每一次应援。', '备选二：正向安利，从一首歌开始。']);
+    const cases = [
+      ['2026-12-22T01:00:00.000Z', '主文案：今天的舞台值得期待。'],
+      ['2026-12-23T01:00:00.000Z', '备选一：把期待写进每一次应援。'],
+      ['2026-12-24T01:00:00.000Z', '备选二：正向安利，从一首歌开始。'],
+      ['2026-12-25T01:00:00.000Z', '主文案：今天的舞台值得期待。'],
+    ];
+    for (const [occurrence, expected] of cases) {
+      schedule.deliver(automation.scheduleId, occurrence, occurrence);
+      const run = await manager.runAutomation({ automationId: automation.id, occurrenceAt: occurrence });
+      assert.equal(run.outcome, 'created');
+      assert.equal(run.job.content, expected);
+      assert.match(run.prompt, new RegExp(expected.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+    }
+    assert.equal(store.listJobs({ limit: 20 }).jobs.filter((job) => job.automationId === automation.id).length, 4);
+    await assert.rejects(
+      () => manager.create({
+        type: 'publish', accountId: account.id, topicName: '摄影', content: '主文案',
+        variants: ['1', '2', '3', '4', '5'], time: '10:00', timeZone: 'Asia/Shanghai', ...TEST_PERIOD, confirmed: true,
+      }),
+      /最多填写 4 条备选/,
+    );
+    await assert.rejects(
+      () => manager.create({
+        type: 'comment', accountId: account.id, topicName: '摄影', content: '主评论', variants: ['长'.repeat(501)],
+        targetUrl: 'https://weibo.com/123/ABC', time: '10:00', timeZone: 'Asia/Shanghai', ...TEST_PERIOD, confirmed: true,
+      }),
+      /不能超过 500 个字符/,
+    );
+    await manager.remove({ id: automation.id });
+  } finally {
+    cleanup();
+  }
+});
+
 test('new agent tools expose accounts, reports, automations and occurrence-validated daily run', async () => {
   const { store, cleanup } = tempEnv();
   try {
